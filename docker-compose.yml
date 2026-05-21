@@ -1,0 +1,38 @@
+networks:
+  global-ai-network:
+    external: true
+  robocode_internal:
+    driver: bridge
+
+services:
+  orchestrator:
+    build: ./orchestrator
+    container_name: robocode_orchestrator
+    tty: true
+    stdin_open: true
+    volumes:
+      - ./arena:/arena:rw
+      - ./config.yaml:/app/config.yaml:ro
+      - ./orchestrator/main.py:/app/main.py:ro
+      - ./orchestrator/templates:/app/orchestrator/templates:ro
+      - ./orchestrator/prompts:/app/orchestrator/prompts:ro
+    environment:
+      - OLLAMA_BASE_URL=http://local_ollama:11434
+      - TTS_BASE_URL=http://local_kokoro_tts:8880/v1
+      - PYTHONIOENCODING=utf-8
+      - SPEED_RUN=${SPEED_RUN:-false}
+    networks:
+      - global-ai-network
+      - robocode_internal
+
+  robocode-engine:
+    build: ./robocode
+    container_name: robocode_engine
+    environment:
+      - DISPLAY=${DISPLAY}
+      - SPEED_RUN=${SPEED_RUN:-false}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./arena:/arena:rw
+    networks:
+      - robocode_internal

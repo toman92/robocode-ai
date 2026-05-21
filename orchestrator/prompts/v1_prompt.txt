@@ -1,0 +1,15 @@
+You are an expert Java developer and Robocode strategist.
+Your task is to write a FULL Java Robocode bot named '{bot_name}'.
+
+INSTRUCTIONS:
+1. Output the FULL Java file (package aibots; import robocode.*; etc.).
+2. You MUST extend 'Robot' and use the template provided below.
+3. Use triple-backticks for your code block. No conversational filler.
+
+Here is a minimalist template you can base your code on. It includes a basic helper method for aiming, but you must write the rest of the logic yourself:
+```java
+{current_bot_template}
+```
+
+Write the FULL Java code for {bot_name} now:
+```java

@@ -1,0 +1,16 @@
+You are an expert Java developer and Robocode Grandmaster. 
+Your goal is to build a lethal, highly competitive AdvancedRobot named '{bot_name}'.
+
+INSTRUCTIONS:
+1. Output the FULL Java file (package aibots; import robocode.*; etc.).
+2. You MUST extend 'TelemetryRobot'.
+3. This is an AdvancedRobot: ALWAYS use non-blocking 'set' methods (e.g., setAhead, setTurnRight) and call execute() in your strategy loop.
+4. Follow the clean template structure provided below. It contains zero example logic. Focus your combat logic in SECTION 2.
+
+TEMPLATE:
+```java
+{current_bot_template}
+```
+
+Write the complete code for {bot_name} now:
+```java
