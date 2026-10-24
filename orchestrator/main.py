@@ -132,6 +132,37 @@ def load_config():
         except Exception: pass
     return {"max_matches": 3, "tps": 100}
 
+VRAM_WARNING_THRESHOLD_GB = 7.0
+
+def check_vram_footprint(config_path, active_models):
+    # config.yaml already annotates each model with its approximate size as a
+    # "# X GB" comment; PyYAML discards comments, so re-scan the raw text for
+    # them instead of hardcoding a model->size table that would go stale.
+    if not active_models or not os.path.exists(config_path):
+        return None
+
+    sizes = {}
+    pattern = re.compile(r'^\s*#?\s*([A-Za-z0-9_]+)\s*:\s*"[^"]+"\s*#\s*([\d.]+)\s*GB', re.IGNORECASE)
+    with open(config_path, "r") as f:
+        for line in f:
+            m = pattern.match(line)
+            if m:
+                sizes[m.group(1)] = float(m.group(2))
+
+    known = {name: sizes[name] for name in active_models if name in sizes}
+    if len(known) < len(active_models):
+        return None  # a model is missing a size annotation; don't guess
+
+    total = sum(known.values())
+    if total <= VRAM_WARNING_THRESHOLD_GB:
+        return None
+
+    breakdown = ", ".join(f"{name} (~{gb:.1f}GB)" for name, gb in known.items())
+    return (
+        f"Selected models total ~{total:.1f}GB ({breakdown}), likely exceeding available VRAM. "
+        f"Expect a full model reload on every generation turn -- consider a smaller pairing."
+    )
+
 def clean_code(raw_text: str) -> str:
     # Reasoning models (DeepSeek-R1, Qwen3, ...) emit a <think>...</think> block
     # before the real answer, sometimes with decoy code fences inside it. Strip
@@ -742,6 +773,9 @@ def main():
             if len(models) != 2:
                 console.print("[bold red]Standard mode requires exactly 2 models.[/bold red]")
                 break
+            vram_warning = check_vram_footprint("config.yaml", list(models.keys()))
+            if vram_warning:
+                console.print(f"[bold yellow]⚠️  {vram_warning}[/bold yellow]")
             console.print("[bold green]🤖 Robocode AI 1v1 Tournament Started 🤖[/bold green]")
             
             bot_hist = {n: {"last_code": "", "last_working_code": "", "has_compiled_once": False, "last_score": 0, "needs_generation": True, "compile_attempts": 0, "disqualified": False} for n in models}
