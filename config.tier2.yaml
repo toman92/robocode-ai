@@ -1,0 +1,102 @@
+# Tier 2 preset: two strong, newly-added all-rounders head-to-head
+# (qwen3.5:4b vs gemma3:4b), in standard 1v1 mode.
+# To use: cp config.tier2.yaml config.yaml && ./run.sh
+# This pairing totals ~7.0GB -- right at the VRAM warning threshold, so it
+# should run without the constant model-reload penalty the Tier 1 preset has.
+
+competition_mode: false
+matches_per_pairing: 3
+max_matches: 3
+num_rounds: 10
+tps: 100
+advanced_tps: 50
+
+competition_models:
+  # Gemma Family
+  CodeGemma_7b: "codegemma:7b"
+  # Llama Family
+  CodeLlama_7b: "codellama:7b"
+  Llama3_1_8b: "llama3.1:8b"
+  # Opencoder Family
+  Opencoder_8b: "opencoder:8b" # 4.7 GB
+  # Qwen Family
+  CodeQwen_7b: "codeqwen:7b"
+  Qwen2_5_Coder_7b: "qwen2.5-coder:7b"
+  # Deepseek Family
+  DeepseekCoder_6_7b: "deepseek-coder:6.7b"
+  # Mistral Family
+  Mistral_7b: "mistral:7b"
+  Magicoder_7b: "magicoder:7b"
+  # Granite Family
+  GraniteCode_8b: "granite-code:8b"
+  # Yi Family
+  YiCoder_9b: "yi-coder:9b"
+
+models:
+  # IMPORTANT: Exactly two models must be uncommented for the 1v1 tournament logic to work.
+  # --- Llama Family ---
+  # CodeLlama_7b: "codellama:7b" # 3.8 GB
+  # Llama3_1_8b: "llama3.1:8b" # 4.9 GB
+
+  # --- Qwen Family ---
+  # CodeQwen_7b: "codeqwen:7b" # 4.2 GB
+  # Qwen2_5_Coder_7b: "qwen2.5-coder:7b" # 4.7 GB
+
+  # --- Deepseek Family ---
+  # DeepseekCoder_6_7b: "deepseek-coder:6.7b" # 3.8 GB
+
+  # --- Magicoder Family ---
+  # Magicoder_7b: "magicoder:7b" # 3.8 GB
+
+  # --- Mistral Family ---
+  # Mistral_7b: "mistral:7b" # 4.4 GB
+
+  # --- Granite Family ---
+  # GraniteCode_8b: "granite-code:8b" # 4.6 GB
+  # Granite4_1_8b: "granite4.1:8b" # 5.3 GB
+
+  # --- Opencoder Family ---
+  # Opencoder_8b: "opencoder:8b" # 4.7 GB
+
+  # --- Yi Family ---
+  # YiCoder_9b_Base: "yi-coder:9b-base" # 5.0 GB
+  # YiCoder_9b: "yi-coder:9b" # 5.0 GB
+
+  # --- Gemma Family ---
+  # CodeGemma_7b: "codegemma:7b" # 5.0 GB
+  # Gemma4_e2b: "gemma4:e2b" # 7.2 GB
+  # Gemma4_e4b: "gemma4:e4b" # 9.6 GB
+
+  # --- GLM Family ---
+  # GLM4_9b: "glm4:9b" # 5.5 GB
+
+  # --- CodeGeex Family ---
+  # CodeGeex4_9b: "codegeex4:9b" # 5.5 GB
+
+  # =====================================================================
+  # NEW CANDIDATES (2026-10) -- newer-generation models not covered above.
+  # Ranked by suitability for this project; Tier 1 = best. All commented
+  # out by default -- uncomment exactly two models total across this file.
+  #
+  # VRAM note: on an 8GB card, pairing ANY Tier 1 model with a second
+  # non-trivial model will trip the startup VRAM warning (Tier 1 models are
+  # already ~5-7GB alone) -- that's expected, not a bug. To stay under the
+  # warning threshold, pair two Tier 2/3 entries together (e.g. two 3-4GB
+  # models), or accept the slower per-turn model reload for a Tier 1 pairing.
+  # =====================================================================
+
+  # --- Tier 1: Best (newest-gen flagship, strongest reasoning + code) ---
+  # Qwen3_5_9b: "qwen3.5:9b" # 7.0 GB -- latest Qwen generation, supersedes Qwen2.5-Coder above; thinking-capable but handled safely (orchestrator sends think=false)
+  # Granite4_2_8b: "granite4.2:8b" # 5.3 GB -- IBM's newest Granite, explicitly positioned for coding, Apache-2.0
+
+  # --- Tier 2: Strong all-rounders, good balance (pair two of these to stay under ~7GB combined) ---
+  Qwen3_5_4b: "qwen3.5:4b" # 3.6 GB -- small newest-gen Qwen
+  Gemma3_4b: "gemma3:4b" # 3.4 GB -- a full generation newer than Gemma2, much lighter than the Gemma4 variants above
+
+  # --- Tier 3: Ultra-light (best used as the lightweight half of a Tier 2/3 pairing) ---
+  # Granite4_2_3b: "granite4.2:3b" # 2.2 GB
+  # Qwen3_5_2b: "qwen3.5:2b" # 2.9 GB
+
+template_path: "orchestrator/templates/v11_api_robot_template.java"
+prompt_path: "orchestrator/prompts/v11_prompt.txt"
+commentary_model: "phi4:14b"
