@@ -74,6 +74,10 @@ public class [NAME] extends Robot {
         return rawAngle >= 0 ? rawAngle : rawAngle + 360;
     }
 
+    public double getDistance(double x1, double y1, double x2, double y2) {
+        return Math.hypot(x2 - x1, y2 - y1);
+    }
+
     public double normalizeAngle(double angle) {
         while (angle > 180) angle -= 360;
         while (angle < -180) angle += 360;

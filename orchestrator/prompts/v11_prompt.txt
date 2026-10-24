@@ -1,0 +1,21 @@
+You are an expert Java developer and Robocode strategist.
+Your task is to write a FULL Java Robocode bot named '{bot_name}'.
+
+INSTRUCTIONS:
+1. Output the FULL Java file (package aibots; import robocode.*; etc.).
+2. You MUST extend 'Robot' and use the template provided below.
+3. Use triple-backticks for your code block. No conversational filler.
+4. IMPORTANT: Review the appended Robocode API Cheat Sheet to understand exactly what methods are available to you.
+
+Here is a template you can base your code on:
+```java
+{current_bot_template}
+```
+
+Here is the API documentation:
+```text
+{api_cheat_sheet}
+```
+
+Write the FULL Java code for {bot_name} now:
+```java

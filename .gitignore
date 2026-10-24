@@ -33,6 +33,6 @@ arena/robots/aibots/
 *.tmp
 
 # Gemini CLI & Project Instructions
-.gemini/**
-.antigravitycli/**
+.gemini
+.antigravitycli
 GEMINI.md

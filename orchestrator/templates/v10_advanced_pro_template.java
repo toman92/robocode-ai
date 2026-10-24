@@ -100,6 +100,10 @@ public class [NAME] extends TelemetryRobot {
         return rawAngle >= 0 ? rawAngle : rawAngle + 360;
     }
 
+    public double getDistance(double x1, double y1, double x2, double y2) {
+        return Math.hypot(x2 - x1, y2 - y1);
+    }
+
     public double normalizeAngle(double angle) {
         return Utils.normalRelativeAngleDegrees(angle);
     }

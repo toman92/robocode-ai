@@ -1,0 +1,28 @@
+Coordinate System:
+- 0 degrees is North, 90 is East, 180 is South, 270 is West.
+- Rotation is clockwise.
+- Bearing is the relative angle from your robot's heading to a target (-180 to 180).
+
+Standard Blocking Methods (DO NOT USE setAhead, setTurnRight, execute, etc.):
+- ahead(double distance): Moves the robot forward.
+- back(double distance): Moves the robot backward.
+- turnRight(double degrees): Rotates the robot's body right.
+- turnLeft(double degrees): Rotates the robot's body left.
+- turnGunRight(double degrees) / turnGunLeft(double degrees): Rotates the gun.
+- turnRadarRight(double degrees) / turnRadarLeft(double degrees): Rotates the radar.
+- fire(double power): Fires a bullet (power must be between 0.1 and 3).
+
+Informational Methods:
+- getX(), getY(): Your current coordinates.
+- getHeading(): Your body's heading in degrees.
+- getGunHeading(): Your gun's heading in degrees.
+- getRadarHeading(): Your radar's heading in degrees.
+- getEnergy(): Your current energy level.
+- getBattleFieldWidth(), getBattleFieldHeight(): Dimensions of the arena.
+
+Important Concept:
+- In a standard `Robot`, commands are blocking. For example, `ahead(100)` finishes completely before the next line of code runs.
+- You must call some action each turn (like `turnRadarRight(360)`) to avoid inactivity timeouts.
+
+Do NOT invent convenience methods that do not exist on Robot, such as `getDistance(x, y)` or `getBearing(x, y)`.
+The template already provides real `getDistance(x1, y1, x2, y2)` and `getAbsoluteBearing(x1, y1, x2, y2)` helpers for this -- use those, or compute manually with `Math.hypot(x2 - x1, y2 - y1)`.

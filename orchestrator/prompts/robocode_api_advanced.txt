@@ -1,0 +1,31 @@
+Coordinate System:
+- 0 degrees is North, 90 is East, 180 is South, 270 is West.
+- Rotation is clockwise.
+- Bearing is the relative angle from your robot's heading to a target (-180 to 180).
+
+Advanced Non-Blocking Methods (USE THESE. Do not use standard ahead/turnRight):
+- setAhead(double distance): Queues the robot to move forward.
+- setBack(double distance): Queues the robot to move backward.
+- setTurnRight(double degrees) / setTurnLeft(double degrees): Queues body rotation.
+- setTurnGunRight(double degrees) / setTurnGunLeft(double degrees): Queues gun rotation.
+- setTurnRadarRight(double degrees) / setTurnRadarLeft(double degrees): Queues radar rotation.
+- setFire(double power): Queues firing a bullet (power 0.1 to 3).
+- execute(): Processes all queued 'set' commands. This MUST be called at the end of your strategy loop!
+
+Independent Parts:
+- setAdjustRadarForRobotTurn(true)
+- setAdjustGunForRobotTurn(true)
+- setAdjustRadarForGunTurn(true)
+These allow you to rotate the radar, gun, and body independently.
+
+Informational Methods:
+- getX(), getY(): Your current coordinates.
+- getHeading(), getGunHeading(), getRadarHeading(): Headings in degrees.
+- getEnergy(): Your energy.
+
+Important Concepts:
+- You must call `execute()` in your main `while(true)` loop to execute the set commands.
+- You can queue multiple non-conflicting actions before calling `execute()`, e.g., `setAhead(100); setTurnRight(90); execute();`.
+
+Do NOT invent convenience methods that do not exist on Robot/AdvancedRobot, such as `getDistance(x, y)` or `getBearing(x, y)`.
+The template already provides real `getDistance(x1, y1, x2, y2)` and `getAbsoluteBearing(x1, y1, x2, y2)` helpers for this -- use those, or compute manually with `Math.hypot(x2 - x1, y2 - y1)`.

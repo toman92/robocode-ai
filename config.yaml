@@ -1,80 +1,65 @@
+competition_mode: false
+matches_per_pairing: 3
 max_matches: 3
-num_rounds: 5
+num_rounds: 10
 tps: 100
 advanced_tps: 50
+
+competition_models:
+  # Gemma Family
+  CodeGemma_7b: "codegemma:7b"
+  # Llama Family
+  CodeLlama_7b: "codellama:7b"
+  Llama3_1_8b: "llama3.1:8b"
+  # Opencoder Family
+  Opencoder_8b: "opencoder:8b" # 4.7 GB
+  # Qwen Family
+  CodeQwen_7b: "codeqwen:7b"  
+  Qwen2_5_Coder_7b: "qwen2.5-coder:7b"
+  # Deepseek Family
+  DeepseekCoder_6_7b: "deepseek-coder:6.7b"
+  # Mistral Family
+  Mistral_7b: "mistral:7b"
+  Magicoder_7b: "magicoder:7b"
+  # Granite Family
+  GraniteCode_8b: "granite-code:8b"
+  # Yi Family
+  YiCoder_9b: "yi-coder:9b"
+
 models:
   # IMPORTANT: Exactly two models must be uncommented for the 1v1 tournament logic to work.
   # --- Llama Family ---
-  # Llama3_2_3b: "llama3.2:3b" # 2.0 GB
   # CodeLlama_7b: "codellama:7b" # 3.8 GB
   # Llama3_1_8b: "llama3.1:8b" # 4.9 GB
-  # CodeLlama_13b_Code: "codellama:13b-code" # 7.4 GB
-  # CodeLlama_13b_Python: "codellama:13b-python" # 7.4 GB
-  # CodeLlama_13b_Instruct: "codellama:13b-instruct" # 7.4 GB
-
-  # --- Phi Family ---
-  # Phi4Mini_3_8b: "phi4-mini:3.8b" # 2.5 GB
-  # Phi4_14b: "phi4:14b" # 9.1 GB
-
-  # --- Nemotron Family ---
-  # Nemotron3Nano_4b: "nemotron-3-nano:4b" # 2.8 GB
 
   # --- Qwen Family ---
-  # Qwen3_5_4b: "qwen3.5:4b" # 3.4 GB
   # CodeQwen_7b: "codeqwen:7b" # 4.2 GB
   # Qwen2_5_Coder_7b: "qwen2.5-coder:7b" # 4.7 GB
-  # Qwen3_8b: "qwen3:8b" # 5.2 GB
-  # Qwen3_5_latest: "qwen3.5:latest" # 6.6 GB
-  # Qwen2_5_Coder_14b_base: "qwen2.5-coder:14b-base" # 9.0 GB
-  # Qwen2_5_Coder_14b: "qwen2.5-coder:14b" # 9.0 GB
 
   # --- Deepseek Family ---
-  DeepseekCoder_6_7b: "deepseek-coder:6.7b" # 3.8 GB
-  # DeepSeekR1_7b: "deepseek-r1:7b" # 4.7 GB
-  # DeepSeekR1_8b: "deepseek-r1:8b" # 5.2 GB
-  # DeepseekCoderV2_16b: "deepseek-coder-v2:16b" # 8.9 GB
+  # DeepseekCoder_6_7b: "deepseek-coder:6.7b" # 3.8 GB
 
   # --- Magicoder Family ---
-  Magicoder_7b: "magicoder:7b" # 3.8 GB
-
-  # --- StarCoder Family ---
-  # StarCoder2_7b: "starcoder2:7b" # 4.0 GB
-  # StarCoder2_15b: "starcoder2:15b" # 9.1 GB
-  # StarCoder2_15b_Instruct: "starcoder2:15b-instruct" # 9.1 GB
+  # Magicoder_7b: "magicoder:7b" # 3.8 GB
 
   # --- Mistral Family ---
-  # Mathstral_7b: "mathstral:7b" # 4.1 GB
   # Mistral_7b: "mistral:7b" # 4.4 GB
-  # Ministral3_8b: "ministral-3:8b" # 6.0 GB
-  # MistralNemo_12b: "mistral-nemo:12b" # 7.1 GB
-  # Codestral_22b: "codestral:22b" # 12 GB
-
-  # --- Olmo Family ---
-  # Olmo2_7b: "olmo2:7b" # 4.5 GB
 
   # --- Granite Family ---
   # GraniteCode_8b: "granite-code:8b" # 4.6 GB
   # Granite4_1_8b: "granite4.1:8b" # 5.3 GB
-  # GraniteCode_20b: "granite-code:20b" # 11 GB
 
   # --- Opencoder Family ---
   # Opencoder_8b: "opencoder:8b" # 4.7 GB
 
   # --- Yi Family ---
   # YiCoder_9b_Base: "yi-coder:9b-base" # 5.0 GB
-  # YiCoder_9b: "yi-coder:9b" # 5.0 GB
+  YiCoder_9b: "yi-coder:9b" # 5.0 GB
 
   # --- Gemma Family ---
-  # CodeGemma_7b: "codegemma:7b" # 5.0 GB
-  # Gemma2_9b: "gemma2:9b" # 5.4 GB
+  CodeGemma_7b: "codegemma:7b" # 5.0 GB
   # Gemma4_e2b: "gemma4:e2b" # 7.2 GB
   # Gemma4_e4b: "gemma4:e4b" # 9.6 GB
-
-  # --- CommandR Family ---
-  # CommandR7b: "command-r7b:latest" # 5.1 GB
-
-  # --- Rnj Family ---
-  # Rnj_1_8b: "rnj-1:8b" # 5.1 GB
 
   # --- GLM Family ---
   # GLM4_9b: "glm4:9b" # 5.5 GB
@@ -82,9 +67,6 @@ models:
   # --- CodeGeex Family ---
   # CodeGeex4_9b: "codegeex4:9b" # 5.5 GB
 
-  # --- Sqlcoder Family ---
-  # Sqlcoder_15b: "sqlcoder:15b" # 9.0 GB
-
-template_path: "orchestrator/templates/v7_basic_pro_template.java"
-prompt_path: "orchestrator/prompts/v7_prompt.txt"
+template_path: "orchestrator/templates/v11_api_robot_template.java"
+prompt_path: "orchestrator/prompts/v11_prompt.txt"
 commentary_model: "phi4:14b"
