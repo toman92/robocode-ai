@@ -31,6 +31,9 @@ services:
     environment:
       - DISPLAY=${DISPLAY}
       - SPEED_RUN=${SPEED_RUN:-false}
+      - RECORD_VIDEO=${RECORD_VIDEO:-false}
+      - RECORD_RES=${RECORD_RES:-1920x1080}
+      - RECORD_FPS=${RECORD_FPS:-30}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ./arena:/arena:rw

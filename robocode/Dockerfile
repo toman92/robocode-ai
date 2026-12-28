@@ -4,7 +4,7 @@ ENV _JAVA_OPTIONS="-Dsun.java2d.uiScale=2"
 
 RUN apt-get update && apt-get install -y \
     libxext6 libxrender1 libxtst6 libxi6 \
-    unzip wget \
+    unzip wget xvfb ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/robocode

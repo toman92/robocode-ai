@@ -10,6 +10,9 @@ arena/tps.config
 arena/robots/robot.database
 arena/start_battle.flag
 arena/stop.flag
+arena/latest_battle.mp4
+arena/video_output.path
+video/out/
 
 # Specific documentation files
 documentation_review.md
