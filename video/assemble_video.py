@@ -114,17 +114,39 @@ def make_arena_backdrop_9x16(left: str, right: str, title: str, out_path: Path) 
     canvas.convert("RGB").save(out_path)
 
 
-def image_to_clip(img_path: Path, out_mp4: Path, duration: float, size: str, fps: int = 30) -> None:
+def image_to_clip(
+    img_path: Path,
+    out_mp4: Path,
+    duration: float,
+    size: str,
+    fps: int = 30,
+    audio_path: Path | None = None,
+) -> None:
     w, h = size.split("x")
-    run_cmd([
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-loop", "1", "-t", str(duration), "-i", str(img_path),
-        "-f", "lavfi", "-t", str(duration), "-i", "anullsrc=r=44100:cl=stereo",
-        "-vf", f"scale={w}:{h},setsar=1,fps={fps},format=yuv420p",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-        "-c:a", "aac", "-b:a", "128k", "-shortest",
-        str(out_mp4),
-    ])
+    if audio_path and audio_path.exists():
+        # Auto-pad duration slightly past audio so narration finishes cleanly before xfade
+        clip_dur = max(duration, probe_duration(audio_path) + 0.6)
+        run_cmd([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-loop", "1", "-t", f"{clip_dur:.3f}", "-i", str(img_path),
+            "-i", str(audio_path),
+            "-filter_complex", f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=whole_dur={clip_dur:.3f}[aout]",
+            "-vf", f"scale={w}:{h},setsar=1,fps={fps},format=yuv420p",
+            "-map", "0:v:0", "-map", "[aout]",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+            "-c:a", "aac", "-b:a", "160k", "-t", f"{clip_dur:.3f}",
+            str(out_mp4),
+        ])
+    else:
+        run_cmd([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-loop", "1", "-t", str(duration), "-i", str(img_path),
+            "-f", "lavfi", "-t", str(duration), "-i", "anullsrc=r=44100:cl=stereo",
+            "-vf", f"scale={w}:{h},setsar=1,fps={fps},format=yuv420p",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+            "-c:a", "aac", "-b:a", "128k", "-shortest",
+            str(out_mp4),
+        ])
 
 
 def normalize_bumper(bumper_path: Path, out_mp4: Path, size: str, fps: int = 30) -> None:
@@ -162,20 +184,21 @@ def build_battle_segment(
 
     if commentary_audio and commentary_audio.exists():
         cmd += ["-i", str(commentary_audio)]
-        audio_map = ["-map", "2:a:0", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2"]
+        audio_filter = "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,apad[outa];"
     else:
         cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
-        audio_map = ["-map", "2:a:0", "-c:a", "aac", "-b:a", "128k"]
+        audio_filter = "[2:a]aformat=sample_rates=44100:channel_layouts=stereo[outa];"
 
     filter_complex = (
         f"[1:v]crop={crop},scale={ow}:{oh}:flags=lanczos,setsar=1,fps={fps}[battle];"
-        f"[0:v][battle]overlay={overlay_pos}:shortest=1,format=yuv420p[outv]"
+        f"[0:v][battle]overlay={overlay_pos}:shortest=1,format=yuv420p[outv];"
+        f"{audio_filter[:-1]}"
     )
     cmd += [
         "-filter_complex", filter_complex,
-        "-map", "[outv]",
-        *audio_map,
+        "-map", "[outv]", "-map", "[outa]",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+        "-c:a", "aac", "-b:a", "160k",
         "-shortest",
         str(out_mp4),
     ]
@@ -260,7 +283,9 @@ def main() -> None:
     parser.add_argument("--transition", default="fadeblack", help="FFmpeg xfade transition style")
     parser.add_argument("--fade-duration", type=float, default=0.5, help="Transition duration in seconds")
     parser.add_argument("--strategy-json", type=Path, help="Optional JSON file with {'left': [...], 'right': [...]} strategy bullets for 16:9")
-    parser.add_argument("--strategy-duration", type=float, default=5.0, help="Seconds to show strategy card in 16:9")
+    parser.add_argument("--strategy-audio", type=Path, help="Optional narration audio for the Strategy Breakdown card")
+    parser.add_argument("--strategy-duration", type=float, default=5.0, help="Min seconds to show strategy card in 16:9")
+    parser.add_argument("--scoreboard-audio", type=Path, help="Optional post-match recap audio played over the Final Scoreboard card")
     parser.add_argument("--min-damage", type=int, default=0, help="Skip rendering if total bullet+ram damage is below this (e.g. 20 to skip duds)")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "video" / "out")
     args = parser.parse_args()
@@ -313,7 +338,7 @@ def main() -> None:
                 strat.get("right", ["No strategy summary provided."]),
             ).save(strat_16)
             strat_16_mp4 = tmp / "strat_16.mp4"
-            image_to_clip(strat_16, strat_16_mp4, args.strategy_duration, "1920x1080")
+            image_to_clip(strat_16, strat_16_mp4, args.strategy_duration, "1920x1080", audio_path=args.strategy_audio)
             segs_16.append(strat_16_mp4)
         battle_16 = tmp / "battle_16.mp4"
         build_battle_segment(
@@ -324,7 +349,7 @@ def main() -> None:
         )
         segs_16.append(battle_16)
         sb_16_mp4 = tmp / "sb_16.mp4"
-        image_to_clip(sb_16, sb_16_mp4, args.scoreboard_duration, "1920x1080")
+        image_to_clip(sb_16, sb_16_mp4, args.scoreboard_duration, "1920x1080", audio_path=args.scoreboard_audio)
         segs_16.append(sb_16_mp4)
         out_16 = args.out_dir / f"{args.left}_vs_{args.right}_episode_16x9.mp4"
         xfade_segments(segs_16, out_16, transition=args.transition, fade_dur=args.fade_duration)
