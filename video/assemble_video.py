@@ -121,16 +121,22 @@ def image_to_clip(
     size: str,
     fps: int = 30,
     audio_path: Path | None = None,
+    lead_in: float = 0.35,
+    tail_pad: float = 0.65,
 ) -> None:
     w, h = size.split("x")
     if audio_path and audio_path.exists():
-        # Auto-pad duration slightly past audio so narration finishes cleanly before xfade
-        clip_dur = max(duration, probe_duration(audio_path) + 0.6)
+        audio_dur = probe_duration(audio_path)
+        clip_dur = max(duration, lead_in + audio_dur + tail_pad)
+        delay_ms = int(lead_in * 1000)
         run_cmd([
             "ffmpeg", "-y", "-loglevel", "error",
             "-loop", "1", "-t", f"{clip_dur:.3f}", "-i", str(img_path),
             "-i", str(audio_path),
-            "-filter_complex", f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,apad=whole_dur={clip_dur:.3f}[aout]",
+            "-filter_complex", (
+                f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,"
+                f"adelay={delay_ms}|{delay_ms},apad=whole_dur={clip_dur:.3f}[aout]"
+            ),
             "-vf", f"scale={w}:{h},setsar=1,fps={fps},format=yuv420p",
             "-map", "0:v:0", "-map", "[aout]",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
@@ -173,33 +179,50 @@ def build_battle_segment(
     max_duration: float | None = None,
     commentary_audio: Path | None = None,
     fps: int = 30,
+    lead_in: float = 0.45,
+    tail_pad: float = 0.75,
 ) -> None:
     ow, oh = overlay_size.split("x")
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", str(backdrop_path)]
+    raw_dur = probe_duration(battle_video)
+    vid_dur = max(1.0, raw_dur - trim_start)
+    if max_duration:
+        vid_dur = min(vid_dur, max_duration)
+
+    hold_extra = 0.0
+    if commentary_audio and commentary_audio.exists():
+        needed = lead_in + probe_duration(commentary_audio) + tail_pad
+        if needed > vid_dur:
+            hold_extra = needed - vid_dur
+    total_dur = vid_dur + hold_extra
+
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-t", f"{total_dur:.3f}", "-i", str(backdrop_path)]
     if trim_start > 0:
         cmd += ["-ss", str(trim_start)]
-    if max_duration:
-        cmd += ["-t", str(max_duration)]
-    cmd += ["-i", str(battle_video)]
+    cmd += ["-t", f"{vid_dur:.3f}", "-i", str(battle_video)]
 
     if commentary_audio and commentary_audio.exists():
+        delay_ms = int(lead_in * 1000)
         cmd += ["-i", str(commentary_audio)]
-        audio_filter = "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,apad[outa];"
+        audio_filter = (
+            f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,"
+            f"adelay={delay_ms}|{delay_ms},apad=whole_dur={total_dur:.3f}[outa]"
+        )
     else:
-        cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
-        audio_filter = "[2:a]aformat=sample_rates=44100:channel_layouts=stereo[outa];"
+        cmd += ["-f", "lavfi", "-t", f"{total_dur:.3f}", "-i", "anullsrc=r=44100:cl=stereo"]
+        audio_filter = "[2:a]aformat=sample_rates=44100:channel_layouts=stereo[outa]"
 
+    tpad_stage = f",tpad=stop_mode=clone:stop_duration={hold_extra:.3f}" if hold_extra > 0 else ""
     filter_complex = (
-        f"[1:v]crop={crop},scale={ow}:{oh}:flags=lanczos,setsar=1,fps={fps}[battle];"
+        f"[1:v]crop={crop},scale={ow}:{oh}:flags=lanczos,setsar=1,fps={fps}{tpad_stage}[battle];"
         f"[0:v][battle]overlay={overlay_pos}:shortest=1,format=yuv420p[outv];"
-        f"{audio_filter[:-1]}"
+        f"{audio_filter}"
     )
     cmd += [
         "-filter_complex", filter_complex,
         "-map", "[outv]", "-map", "[outa]",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
         "-c:a", "aac", "-b:a", "160k",
-        "-shortest",
+        "-t", f"{total_dur:.3f}",
         str(out_mp4),
     ]
     run_cmd(cmd)
@@ -273,6 +296,7 @@ def main() -> None:
     parser.add_argument("--title", default="ROBOCODE AI ARENA")
     parser.add_argument("--subtitle", default="BEST OF 5  •  AI CODING SHOWDOWN")
     parser.add_argument("--bumper", type=Path, default=ROOT / "assets" / "intro_bumper.mp4")
+    parser.add_argument("--vs-audio", type=Path, help="Optional announcer intro audio played over the VS card")
     parser.add_argument("--results", type=Path, help="Optional results.csv for the end scoreboard card")
     parser.add_argument("--audio", type=Path, help="Optional commentary audio track")
     parser.add_argument("--crop", default="912:664:0:0", help="FFmpeg crop for raw Xvfb battle capture")
@@ -326,7 +350,7 @@ def main() -> None:
             normalize_bumper(args.bumper, bumper_16, "1920x1080")
             segs_16.append(bumper_16)
         vs_16_mp4 = tmp / "vs_16.mp4"
-        image_to_clip(vs_16, vs_16_mp4, 3.5, "1920x1080")
+        image_to_clip(vs_16, vs_16_mp4, 3.5, "1920x1080", audio_path=args.vs_audio)
         segs_16.append(vs_16_mp4)
         if args.strategy_json and args.strategy_json.exists():
             import json as _json
@@ -357,7 +381,7 @@ def main() -> None:
         # Build 9:16 segments
         segs_9: list[Path] = []
         vs_9_mp4 = tmp / "vs_9.mp4"
-        image_to_clip(vs_9, vs_9_mp4, 2.5, "1080x1920")
+        image_to_clip(vs_9, vs_9_mp4, 2.5, "1080x1920", audio_path=args.vs_audio)
         segs_9.append(vs_9_mp4)
         battle_9 = tmp / "battle_9.mp4"
         build_battle_segment(
