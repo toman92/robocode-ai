@@ -134,7 +134,8 @@ def image_to_clip(
             "-loop", "1", "-t", f"{clip_dur:.3f}", "-i", str(img_path),
             "-i", str(audio_path),
             "-filter_complex", (
-                f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,"
+                f"[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,"
+                f"aformat=sample_rates=44100:channel_layouts=stereo,"
                 f"adelay={delay_ms}|{delay_ms},apad=whole_dur={clip_dur:.3f}[aout]"
             ),
             "-vf", f"scale={w}:{h},setsar=1,fps={fps},format=yuv420p",
