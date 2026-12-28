@@ -39,6 +39,8 @@ Speakers:
 
 Rules:
 - Keep it tight: 8-12 short back-and-forth lines total (roughly 35-55 seconds spoken).
+- Use plain, everyday English that anyone can enjoy — NO coding/math jargon (avoid phrases like "strafe perpendicular", "linear predictive lead", "latency-adjusted", "velocity projection", or "boundary margins"). Say "dodges sideways", "aims ahead", "hugs the wall", etc. instead.
+- Bring playful humor and light roasting when a bot does something silly or gets stomped.
 - NO stage directions, NO asterisks, NO markdown, NO all-caps words.
 - Ground every claim in the provided match stats/results/context.
 - Output ONLY valid JSON array of objects:
