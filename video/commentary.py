@@ -181,9 +181,8 @@ def synthesize_tts(
         if single_voice:
             spoken = " ".join(line["text"] for line in lines)
             prompt = (
-                "Read this like a witty, relaxed, engaging gaming YouTuber commenting on a live match. "
-                "Keep a natural conversational pace, slight dry humor, and consistent voice throughout. "
-                "Do NOT over-hype or shout like a cheesy commercial:\n\n"
+                "Read this naturally as a crisp, confident third-person sports and gaming narrator "
+                "with subtle dry humor and smooth, effortless pacing:\n\n"
                 f"{spoken}"
             )
             speech_config = {
