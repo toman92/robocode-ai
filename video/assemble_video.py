@@ -311,6 +311,12 @@ def main() -> None:
     parser.add_argument("--strategy-audio", type=Path, help="Optional narration audio for the Strategy Breakdown card")
     parser.add_argument("--strategy-duration", type=float, default=5.0, help="Min seconds to show strategy card in 16:9")
     parser.add_argument("--scoreboard-audio", type=Path, help="Optional post-match recap audio played over the Final Scoreboard card")
+    parser.add_argument("--intro-card", type=Path, help="Optional Pilot/explainer PNG shown before VS card")
+    parser.add_argument("--intro-audio", type=Path, help="Optional narration audio for intro card")
+    parser.add_argument("--outro-card", type=Path, help="Optional CTA end card PNG shown after Scoreboard")
+    parser.add_argument("--outro-audio", type=Path, help="Optional narration audio for CTA end card")
+    parser.add_argument("--bgm", type=Path, help="Optional continuous background music MP3 mixed softly under entire episode")
+    parser.add_argument("--bgm-volume", type=float, default=0.18, help="Relative BGM volume (default 0.18)")
     parser.add_argument("--min-damage", type=int, default=0, help="Skip rendering if total bullet+ram damage is below this (e.g. 20 to skip duds)")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "video" / "out")
     args = parser.parse_args()
@@ -350,6 +356,10 @@ def main() -> None:
             bumper_16 = tmp / "bumper_16.mp4"
             normalize_bumper(args.bumper, bumper_16, "1920x1080")
             segs_16.append(bumper_16)
+        if args.intro_card and args.intro_card.exists():
+            intro_16_mp4 = tmp / "intro_16.mp4"
+            image_to_clip(args.intro_card, intro_16_mp4, 4.0, "1920x1080", audio_path=args.intro_audio)
+            segs_16.append(intro_16_mp4)
         vs_16_mp4 = tmp / "vs_16.mp4"
         image_to_clip(vs_16, vs_16_mp4, 3.5, "1920x1080", audio_path=args.vs_audio)
         segs_16.append(vs_16_mp4)
@@ -376,8 +386,28 @@ def main() -> None:
         sb_16_mp4 = tmp / "sb_16.mp4"
         image_to_clip(sb_16, sb_16_mp4, args.scoreboard_duration, "1920x1080", audio_path=args.scoreboard_audio)
         segs_16.append(sb_16_mp4)
+        if args.outro_card and args.outro_card.exists():
+            outro_16_mp4 = tmp / "outro_16.mp4"
+            image_to_clip(args.outro_card, outro_16_mp4, 4.0, "1920x1080", audio_path=args.outro_audio)
+            segs_16.append(outro_16_mp4)
         out_16 = args.out_dir / f"{args.left}_vs_{args.right}_episode_16x9.mp4"
         xfade_segments(segs_16, out_16, transition=args.transition, fade_dur=args.fade_duration)
+        if args.bgm and args.bgm.exists():
+            mixed_16 = tmp / "mixed_16.mp4"
+            dur_16 = probe_duration(out_16)
+            run_cmd([
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-i", str(out_16),
+                "-stream_loop", "-1", "-i", str(args.bgm),
+                "-filter_complex", (
+                    f"[1:a]volume={args.bgm_volume:.3f},afade=t=in:st=0:d=1.0,afade=t=out:st={max(0.0, dur_16-2.0):.3f}:d=2.0[bgm];"
+                    "[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]"
+                ),
+                "-map", "0:v:0", "-map", "[aout]",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                str(mixed_16),
+            ])
+            shutil.move(str(mixed_16), str(out_16))
 
         # Build 9:16 segments
         segs_9: list[Path] = []

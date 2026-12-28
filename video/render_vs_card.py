@@ -534,6 +534,40 @@ def render_scoreboard_9x16(
     return canvas.convert("RGB")
 
 
+def render_info_card_16x9(
+    headline: str,
+    subtitle: str,
+    bullets: list[str],
+    footer: str = "github.com/toman92/robocode-ai",
+    accent: tuple[int, int, int] = GOLD,
+) -> Image.Image:
+    """Render a crisp, high-contrast 1920x1080 Pilot intro or End CTA card."""
+    w, h = 1920, 1080
+    canvas = Image.new("RGBA", (w, h), (*BG_DARK, 255))
+    draw_grid(canvas, step=64, color=(255, 255, 255, 16))
+    draw = ImageDraw.Draw(canvas)
+
+    draw.rectangle([0, 0, w, 150], fill=(8, 10, 18, 255))
+    draw.rectangle([0, 148, w, 154], fill=(*accent, 255))
+    draw_text_with_shadow(draw, (w / 2, 76), headline.upper(), load_font("condensed", 72), accent, stroke_width=3)
+    draw_text_with_shadow(draw, (w / 2, 225), subtitle, load_font("bold", 34), WHITE, shadow_offset=2)
+
+    box_x1, box_x2 = 220, w - 220
+    box_y1, box_y2 = 290, 845
+    draw.rounded_rectangle([box_x1, box_y1, box_x2, box_y2], radius=22, fill=(18, 22, 34, 245), outline=accent, width=4)
+
+    by = box_y1 + 78
+    b_font = load_font("bold", 40)
+    for bullet in bullets[:4]:
+        draw.ellipse([box_x1 + 72, by + 13, box_x1 + 92, by + 33], fill=LEFT_ACCENT)
+        draw.text((box_x1 + 124, by), bullet, font=b_font, fill=WHITE, anchor="la")
+        by += 112
+
+    draw.rounded_rectangle([w // 2 - 420, h - 165, w // 2 + 420, h - 75], radius=16, fill=(18, 22, 34, 245), outline=LEFT_ACCENT, width=3)
+    draw_text_with_shadow(draw, (w / 2, h - 120), footer, load_font("bold", 36), LEFT_ACCENT, shadow_offset=2)
+    return canvas.convert("RGB")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render fighting-game VS cards for Robocode AI.")
     parser.add_argument("--left", required=True, help="Left/top model key (e.g. YiCoder_9b)")
