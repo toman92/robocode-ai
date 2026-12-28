@@ -13,6 +13,8 @@ arena/stop.flag
 arena/latest_battle.mp4
 arena/video_output.path
 video/out/
+video/client_secrets.json
+video/youtube_token.json
 
 # Specific documentation files
 documentation_review.md
