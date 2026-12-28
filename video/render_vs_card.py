@@ -299,6 +299,157 @@ def render_card_9x16(
     return canvas.convert("RGB")
 
 
+def parse_results_csv(results_path: Path | None) -> list[dict[str, str]]:
+    """Parse Robocode results.csv into ordered rows for the end scoreboard card."""
+    if not results_path or not results_path.exists():
+        return []
+    rows: list[dict[str, str]] = []
+    with open(results_path, "r", encoding="utf-8", errors="ignore") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("Results for") or line.startswith("Robot Name") or "COMPILATION_FAILED" in line:
+                continue
+            parts = [p.strip() for p in re.split(r"\t+", line) if p.strip()]
+            if len(parts) < 2:
+                continue
+            name = re.sub(r"^(?:\d+(?:st|nd|rd|th):\s*)?(?:aibots\.)?", "", parts[0])
+            name = re.sub(r"\s+\d+\.\d+\*?$", "", name).strip()
+            rows.append({
+                "rank": parts[0].split(":")[0].strip() if ":" in parts[0] else str(len(rows) + 1),
+                "name": name,
+                "score": parts[1] if len(parts) > 1 else "0",
+                "survival": parts[2] if len(parts) > 2 else "0",
+                "bullet_dmg": parts[4] if len(parts) > 4 else "0",
+                "ram_dmg": parts[6] if len(parts) > 6 else "0",
+                "wins": parts[8] if len(parts) > 8 else "0",
+            })
+    return rows
+
+
+def render_scoreboard_16x9(
+    left: str,
+    right: str,
+    title: str,
+    results_rows: list[dict[str, str]],
+) -> Image.Image:
+    """Render a centered, never-clipped 1920x1080 final scoreboard card."""
+    w, h = 1920, 1080
+    canvas = Image.new("RGBA", (w, h), (*BG_DARK, 255))
+    draw_grid(canvas, step=64, color=(255, 255, 255, 14))
+    draw = ImageDraw.Draw(canvas)
+
+    # Top banner
+    draw.rectangle([0, 0, w, 140], fill=(8, 10, 18, 255))
+    draw.rectangle([0, 138, w, 144], fill=(*GOLD, 255))
+    draw_text_with_shadow(draw, (w / 2, 70), "FINAL SCOREBOARD", load_font("condensed", 72), GOLD, stroke_width=3)
+
+    # Winner callout
+    winner_name = pretty_name(results_rows[0]["name"]) if results_rows else pretty_name(left)
+    winner_accent = LEFT_ACCENT
+    if results_rows and right.lower().startswith(results_rows[0]["name"].lower()[:5]):
+        winner_accent = RIGHT_ACCENT
+    draw_text_with_shadow(draw, (w / 2, 215), f"WINNER: {winner_name}", load_font("condensed", 58), winner_accent, stroke_width=2)
+    draw_text_with_shadow(draw, (w / 2, 268), title.upper(), load_font("bold", 26), MUTED, shadow_offset=2)
+
+    # Side portraits
+    l_port = load_fighter_image(left, (230, 230))
+    r_port = load_fighter_image(right, (230, 230))
+    canvas.paste(l_port, (65, 370))
+    canvas.paste(r_port, (w - 295, 370))
+    draw.rectangle([63, 368, 297, 602], outline=LEFT_ACCENT, width=4)
+    draw.rectangle([w - 297, 368, w - 63, 602], outline=RIGHT_ACCENT, width=4)
+    draw.text((180, 636), pretty_name(left), font=load_font("condensed", 28 if len(pretty_name(left)) > 14 else 34), fill=WHITE, anchor="mm")
+    draw.text((w - 180, 636), pretty_name(right), font=load_font("condensed", 28 if len(pretty_name(right)) > 14 else 34), fill=WHITE, anchor="mm")
+
+    # Clean centered table
+    tx1, tx2 = 340, w - 340
+    ty = 340
+    draw.rounded_rectangle([tx1, ty, tx2, ty + 340], radius=16, fill=(18, 22, 34, 245), outline=GOLD, width=3)
+    cols = [
+        ("POS", tx1 + 70),
+        ("BOT", tx1 + 290),
+        ("TOTAL SCORE", tx1 + 590),
+        ("SURVIVAL", tx1 + 800),
+        ("BULLET DMG", tx1 + 980),
+        ("RAM DMG", tx1 + 1140),
+    ]
+    header_font = load_font("bold", 22)
+    row_font = load_font("bold", 28)
+    draw.rectangle([tx1 + 3, ty + 3, tx2 - 3, ty + 68], fill=(28, 34, 52, 255))
+    for label, cx in cols:
+        draw.text((cx, ty + 36), label, font=header_font, fill=GOLD, anchor="mm")
+
+    fallback_rows = [
+        {"rank": "1st", "name": pretty_name(left), "score": "—", "survival": "—", "bullet_dmg": "—", "ram_dmg": "—"},
+        {"rank": "2nd", "name": pretty_name(right), "score": "—", "survival": "—", "bullet_dmg": "—", "ram_dmg": "—"},
+    ]
+    display_rows = results_rows[:4] if results_rows else fallback_rows
+    for idx, row in enumerate(display_rows):
+        ry = ty + 125 + idx * 100
+        if idx == 0:
+            hl = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            hd = ImageDraw.Draw(hl)
+            hd.rounded_rectangle([tx1 + 16, ry - 36, tx2 - 16, ry + 36], radius=8, fill=(16, 185, 129, 48))
+            hd.rectangle([tx1 + 16, ry - 36, tx1 + 24, ry + 36], fill=(*LEFT_ACCENT, 255))
+            canvas.alpha_composite(hl)
+            draw = ImageDraw.Draw(canvas)
+        color = WHITE if idx == 0 else MUTED
+        pos_color = GOLD if idx == 0 else MUTED
+        values = [row["rank"], row["name"].upper()[:18], row["score"], row["survival"], row["bullet_dmg"], row["ram_dmg"]]
+        for i, ((_, cx), val) in enumerate(zip(cols, values)):
+            draw.text((cx, ry), str(val), font=row_font, fill=pos_color if i == 0 else color, anchor="mm")
+
+    # Footer
+    draw_text_with_shadow(draw, (w / 2, h - 90), "ROBOCODE AI ARENA  •  NEXT MATCH LOADING", load_font("bold", 28), MUTED, shadow_offset=2)
+    return canvas.convert("RGB")
+
+
+def render_scoreboard_9x16(
+    left: str,
+    right: str,
+    title: str,
+    results_rows: list[dict[str, str]],
+) -> Image.Image:
+    """Render a crisp, vertical 1080x1920 final scoreboard card for Shorts/X."""
+    w, h = 1080, 1920
+    canvas = Image.new("RGBA", (w, h), (*BG_DARK, 255))
+    draw_grid(canvas, step=54, color=(255, 255, 255, 14))
+    draw = ImageDraw.Draw(canvas)
+
+    draw.rectangle([0, 0, w, 190], fill=(8, 10, 18, 255))
+    draw.rectangle([0, 188, w, 194], fill=(*GOLD, 255))
+    draw_text_with_shadow(draw, (w / 2, 76), "FINAL SCOREBOARD", load_font("condensed", 70), GOLD, stroke_width=3)
+    draw_text_with_shadow(draw, (w / 2, 144), title.upper(), load_font("bold", 26), MUTED, shadow_offset=2)
+
+    winner_name = pretty_name(results_rows[0]["name"]) if results_rows else pretty_name(left)
+    draw_text_with_shadow(draw, (w / 2, 290), f"WINNER: {winner_name}", load_font("condensed", 58), LEFT_ACCENT, stroke_width=2)
+
+    # Side-by-side portraits
+    l_port = load_fighter_image(left, (340, 340))
+    r_port = load_fighter_image(right, (340, 340))
+    canvas.paste(l_port, (130, 380))
+    canvas.paste(r_port, (w - 470, 380))
+    draw.rectangle([128, 378, 472, 722], outline=LEFT_ACCENT, width=5)
+    draw.rectangle([w - 472, 378, w - 128, 722], outline=RIGHT_ACCENT, width=5)
+
+    # Stacked clean scoreboard cards
+    display_rows = results_rows[:2] if results_rows else [
+        {"rank": "1st", "name": pretty_name(left), "score": "—", "survival": "—", "bullet_dmg": "—", "ram_dmg": "—"},
+        {"rank": "2nd", "name": pretty_name(right), "score": "—", "survival": "—", "bullet_dmg": "—", "ram_dmg": "—"},
+    ]
+    for idx, row in enumerate(display_rows):
+        cy = 830 + idx * 320
+        outline = GOLD if idx == 0 else (90, 100, 125)
+        draw.rounded_rectangle([70, cy, w - 70, cy + 260], radius=20, fill=(18, 22, 34, 245), outline=outline, width=4)
+        draw.text((130, cy + 56), f"{row['rank']}  {row['name'].upper()[:16]}", font=load_font("condensed", 52), fill=GOLD if idx == 0 else WHITE, anchor="lm")
+        draw.text((130, cy + 130), f"SCORE: {row['score']}", font=load_font("bold", 40), fill=LEFT_ACCENT if idx == 0 else RIGHT_ACCENT, anchor="lm")
+        draw.text((130, cy + 198), f"SURV {row['survival']}  •  BULLET {row['bullet_dmg']}  •  RAM {row['ram_dmg']}", font=load_font("bold", 28), fill=MUTED, anchor="lm")
+
+    draw_text_with_shadow(draw, (w / 2, h - 180), "FULL MATCH LINKED BELOW", load_font("condensed", 48), GOLD, stroke_width=2)
+    draw_text_with_shadow(draw, (w / 2, h - 115), "ROBOCODE AI ARENA", load_font("bold", 28), MUTED, shadow_offset=2)
+    return canvas.convert("RGB")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render fighting-game VS cards for Robocode AI.")
     parser.add_argument("--left", required=True, help="Left/top model key (e.g. YiCoder_9b)")

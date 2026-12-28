@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""Assemble dual-format (16:9 YouTube & 9:16 Short/X) Robocode AI episodes via FFmpeg.
+
+Stitches:
+  1. Optional reusable intro bumper (assets/intro_bumper.mp4)
+  2. Programmatic fighting-game VS card (via render_vs_card.py)
+  3. Cropped & arcade-framed Robocode battle capture with fighter portrait sidebars/banners
+  4. Optional commentary audio track (mixed cleanly over the gameplay segment)
+
+Usage:
+  uv run --with pillow python video/assemble_video.py \
+    --battle-video arena/latest_battle.mp4 \
+    --left YiCoder_9b --right DeepseekCoder_6_7b \
+    --trim-start 6 \
+    --out-dir video/out
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageOps
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "video"))
+
+from render_vs_card import (  # noqa: E402
+    BG_DARK,
+    GOLD,
+    LEFT_ACCENT,
+    RIGHT_ACCENT,
+    WHITE,
+    load_fighter_image,
+    load_font,
+    load_stats,
+    parse_results_csv,
+    pretty_name,
+    render_card_16x9,
+    render_card_9x16,
+    render_scoreboard_16x9,
+    render_scoreboard_9x16,
+)
+
+
+def require_ffmpeg() -> None:
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("ffmpeg is required on PATH to assemble videos.")
+
+
+def run_cmd(cmd: list[str]) -> None:
+    subprocess.run(cmd, check=True)
+
+
+def make_arena_backdrop_16x9(left: str, right: str, title: str, out_path: Path) -> None:
+    """Create a 1920x1080 arcade frame with fighter portraits flanking the center arena."""
+    w, h = 1920, 1080
+    canvas = Image.new("RGBA", (w, h), (*BG_DARK, 255))
+    draw = ImageDraw.Draw(canvas)
+
+    # Top title bar
+    draw.rectangle([0, 0, w, 92], fill=(8, 10, 18, 255))
+    draw.rectangle([0, 90, w, 94], fill=(*GOLD, 255))
+    draw.text((w / 2, 46), title.upper(), font=load_font("condensed", 46), fill=GOLD, anchor="mm")
+
+    # Side portrait cards (center area x=310..1610 is reserved for the cropped 912x664 battle scaled to ~1280x932)
+    l_port = load_fighter_image(left, (270, 270))
+    r_port = load_fighter_image(right, (270, 270))
+    canvas.paste(l_port, (20, 340))
+    canvas.paste(r_port, (w - 290, 340))
+
+    draw.rectangle([18, 338, 292, 612], outline=LEFT_ACCENT, width=4)
+    draw.rectangle([w - 292, 338, w - 18, 612], outline=RIGHT_ACCENT, width=4)
+
+    draw.text((155, 650), pretty_name(left), font=load_font("condensed", 28 if len(pretty_name(left)) > 14 else 34), fill=WHITE, anchor="mm")
+    draw.text((155, 688), "PLAYER 1", font=load_font("bold", 20), fill=LEFT_ACCENT, anchor="mm")
+
+    draw.text((w - 155, 650), pretty_name(right), font=load_font("condensed", 28 if len(pretty_name(right)) > 14 else 34), fill=WHITE, anchor="mm")
+    draw.text((w - 155, 688), "PLAYER 2", font=load_font("bold", 20), fill=RIGHT_ACCENT, anchor="mm")
+
+    canvas.convert("RGB").save(out_path)
+
+
+def make_arena_backdrop_9x16(left: str, right: str, title: str, out_path: Path) -> None:
+    """Create a 1080x1920 vertical frame with fighters above/below the centered battlefield."""
+    w, h = 1080, 1920
+    canvas = Image.new("RGBA", (w, h), (*BG_DARK, 255))
+    draw = ImageDraw.Draw(canvas)
+
+    draw.rectangle([0, 0, w, 150], fill=(8, 10, 18, 255))
+    draw.rectangle([0, 148, w, 154], fill=(*GOLD, 255))
+    draw.text((w / 2, 74), title.upper(), font=load_font("condensed", 54), fill=GOLD, anchor="mm")
+
+    # Top fighter banner (y=200..470)
+    l_port = load_fighter_image(left, (230, 230))
+    canvas.paste(l_port, (90, 210))
+    draw.rectangle([88, 208, 322, 442], outline=LEFT_ACCENT, width=4)
+    draw.text((660, 295), pretty_name(left), font=load_font("condensed", 56), fill=WHITE, anchor="mm")
+    draw.text((660, 360), "PLAYER 1", font=load_font("bold", 28), fill=LEFT_ACCENT, anchor="mm")
+
+    # Bottom fighter banner (y=1470..1740)
+    r_port = load_fighter_image(right, (230, 230))
+    canvas.paste(r_port, (w - 320, 1480))
+    draw.rectangle([w - 322, 1478, w - 88, 1712], outline=RIGHT_ACCENT, width=4)
+    draw.text((420, 1565), pretty_name(right), font=load_font("condensed", 56), fill=WHITE, anchor="mm")
+    draw.text((420, 1630), "PLAYER 2", font=load_font("bold", 28), fill=RIGHT_ACCENT, anchor="mm")
+
+    canvas.convert("RGB").save(out_path)
+
+
+def image_to_clip(img_path: Path, out_mp4: Path, duration: float, size: str, fps: int = 30) -> None:
+    w, h = size.split("x")
+    run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-loop", "1", "-t", str(duration), "-i", str(img_path),
+        "-f", "lavfi", "-t", str(duration), "-i", "anullsrc=r=44100:cl=stereo",
+        "-vf", f"scale={w}:{h},setsar=1,fps={fps},format=yuv420p",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+        "-c:a", "aac", "-b:a", "128k", "-shortest",
+        str(out_mp4),
+    ])
+
+
+def normalize_bumper(bumper_path: Path, out_mp4: Path, size: str, fps: int = 30) -> None:
+    w, h = size.split("x")
+    run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-i", str(bumper_path),
+        "-f", "lavfi", "-t", "5", "-i", "anullsrc=r=44100:cl=stereo",
+        "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={fps},format=yuv420p",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+        "-c:a", "aac", "-b:a", "128k", "-shortest",
+        str(out_mp4),
+    ])
+
+
+def build_battle_segment(
+    battle_video: Path,
+    backdrop_path: Path,
+    out_mp4: Path,
+    crop: str,
+    overlay_size: str,
+    overlay_pos: str,
+    trim_start: float = 0.0,
+    max_duration: float | None = None,
+    commentary_audio: Path | None = None,
+    fps: int = 30,
+) -> None:
+    ow, oh = overlay_size.split("x")
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", str(backdrop_path)]
+    if trim_start > 0:
+        cmd += ["-ss", str(trim_start)]
+    if max_duration:
+        cmd += ["-t", str(max_duration)]
+    cmd += ["-i", str(battle_video)]
+
+    if commentary_audio and commentary_audio.exists():
+        cmd += ["-i", str(commentary_audio)]
+        audio_map = ["-map", "2:a:0", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2"]
+    else:
+        cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+        audio_map = ["-map", "2:a:0", "-c:a", "aac", "-b:a", "128k"]
+
+    filter_complex = (
+        f"[1:v]crop={crop},scale={ow}:{oh}:flags=lanczos,setsar=1,fps={fps}[battle];"
+        f"[0:v][battle]overlay={overlay_pos}:shortest=1,format=yuv420p[outv]"
+    )
+    cmd += [
+        "-filter_complex", filter_complex,
+        "-map", "[outv]",
+        *audio_map,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+        "-shortest",
+        str(out_mp4),
+    ]
+    run_cmd(cmd)
+
+
+def probe_duration(path: Path) -> float:
+    out = subprocess.check_output(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        text=True,
+    ).strip()
+    return float(out)
+
+
+def xfade_segments(segments: list[Path], out_mp4: Path, transition: str = "fadeblack", fade_dur: float = 0.5) -> None:
+    """Stitch video segments with smooth xfade + acrossfade transitions."""
+    if len(segments) == 1:
+        shutil.copy(segments[0], out_mp4)
+        return
+
+    durations = [probe_duration(s) for s in segments]
+    cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+    for seg in segments:
+        cmd += ["-i", str(seg)]
+
+    filter_parts: list[str] = []
+    # Normalize timebase/audio rate across inputs before xfade
+    for i in range(len(segments)):
+        filter_parts.append(f"[{i}:v]fps=30,format=yuv420p,settb=AVTB[v{i}]")
+        filter_parts.append(f"[{i}:a]aformat=sample_rates=44100:channel_layouts=stereo[a{i}]")
+
+    cur_v = "[v0]"
+    cur_a = "[a0]"
+    elapsed = durations[0]
+    for i in range(1, len(segments)):
+        actual_fade = min(fade_dur, durations[i - 1] * 0.4, durations[i] * 0.4)
+        offset = max(0.0, elapsed - actual_fade)
+        next_v = f"[vx{i}]"
+        next_a = f"[ax{i}]"
+        filter_parts.append(
+            f"{cur_v}[v{i}]xfade=transition={transition}:duration={actual_fade:.3f}:offset={offset:.3f}{next_v}"
+        )
+        filter_parts.append(
+            f"{cur_a}[a{i}]acrossfade=d={actual_fade:.3f}:c1=tri:c2=tri{next_a}"
+        )
+        cur_v = next_v
+        cur_a = next_a
+        elapsed = offset + durations[i]
+
+    cmd += [
+        "-filter_complex", ";".join(filter_parts),
+        "-map", cur_v, "-map", cur_a,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+        "-c:a", "aac", "-b:a", "160k",
+        "-movflags", "+faststart",
+        str(out_mp4),
+    ]
+    run_cmd(cmd)
+
+
+def main() -> None:
+    require_ffmpeg()
+    parser = argparse.ArgumentParser(description="Assemble 16:9 and 9:16 Robocode AI videos.")
+    parser.add_argument("--battle-video", type=Path, required=True)
+    parser.add_argument("--left", required=True)
+    parser.add_argument("--right", required=True)
+    parser.add_argument("--title", default="ROBOCODE AI ARENA")
+    parser.add_argument("--subtitle", default="BEST OF 5  •  AI CODING SHOWDOWN")
+    parser.add_argument("--bumper", type=Path, default=ROOT / "assets" / "intro_bumper.mp4")
+    parser.add_argument("--results", type=Path, help="Optional results.csv for the end scoreboard card")
+    parser.add_argument("--audio", type=Path, help="Optional commentary audio track")
+    parser.add_argument("--crop", default="912:664:0:0", help="FFmpeg crop for raw Xvfb battle capture")
+    parser.add_argument("--trim-start", type=float, default=0.0, help="Seconds to trim from start of battle video")
+    parser.add_argument("--trim-end", type=float, default=0.0, help="Seconds to trim from end of battle video (e.g. cut tiny Java dialog)")
+    parser.add_argument("--short-duration", type=float, default=50.0, help="Max battle seconds for 9:16 Short")
+    parser.add_argument("--scoreboard-duration", type=float, default=5.0, help="Seconds to hold final scoreboard card")
+    parser.add_argument("--transition", default="fadeblack", help="FFmpeg xfade transition style")
+    parser.add_argument("--fade-duration", type=float, default=0.5, help="Transition duration in seconds")
+    parser.add_argument("--out-dir", type=Path, default=ROOT / "video" / "out")
+    args = parser.parse_args()
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    stats = load_stats()
+    results_rows = parse_results_csv(args.results)
+    raw_duration = probe_duration(args.battle_video)
+    battle_max_16 = max(1.0, raw_duration - args.trim_start - args.trim_end) if args.trim_end > 0 else None
+    battle_max_9 = min(args.short_duration, battle_max_16) if battle_max_16 else args.short_duration
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+
+        # Render VS cards, arena backdrops, and end scoreboard cards
+        vs_16 = tmp / "vs_16.png"
+        vs_9 = tmp / "vs_9.png"
+        render_card_16x9(args.left, args.right, args.title, args.subtitle, stats).save(vs_16)
+        render_card_9x16(args.left, args.right, args.title, args.subtitle, stats).save(vs_9)
+
+        sb_16 = tmp / "sb_16.png"
+        sb_9 = tmp / "sb_9.png"
+        render_scoreboard_16x9(args.left, args.right, args.subtitle, results_rows).save(sb_16)
+        render_scoreboard_9x16(args.left, args.right, args.subtitle, results_rows).save(sb_9)
+
+        bg_16 = tmp / "bg_16.png"
+        bg_9 = tmp / "bg_9.png"
+        make_arena_backdrop_16x9(args.left, args.right, args.title, bg_16)
+        make_arena_backdrop_9x16(args.left, args.right, args.title, bg_9)
+
+        # Build 16:9 segments
+        segs_16: list[Path] = []
+        if args.bumper and args.bumper.exists():
+            bumper_16 = tmp / "bumper_16.mp4"
+            normalize_bumper(args.bumper, bumper_16, "1920x1080")
+            segs_16.append(bumper_16)
+        vs_16_mp4 = tmp / "vs_16.mp4"
+        image_to_clip(vs_16, vs_16_mp4, 3.5, "1920x1080")
+        segs_16.append(vs_16_mp4)
+        battle_16 = tmp / "battle_16.mp4"
+        build_battle_segment(
+            args.battle_video, bg_16, battle_16,
+            crop=args.crop, overlay_size="1260x918", overlay_pos="330:128",
+            trim_start=args.trim_start, max_duration=battle_max_16,
+            commentary_audio=args.audio,
+        )
+        segs_16.append(battle_16)
+        sb_16_mp4 = tmp / "sb_16.mp4"
+        image_to_clip(sb_16, sb_16_mp4, args.scoreboard_duration, "1920x1080")
+        segs_16.append(sb_16_mp4)
+        out_16 = args.out_dir / f"{args.left}_vs_{args.right}_episode_16x9.mp4"
+        xfade_segments(segs_16, out_16, transition=args.transition, fade_dur=args.fade_duration)
+
+        # Build 9:16 segments
+        segs_9: list[Path] = []
+        vs_9_mp4 = tmp / "vs_9.mp4"
+        image_to_clip(vs_9, vs_9_mp4, 2.5, "1080x1920")
+        segs_9.append(vs_9_mp4)
+        battle_9 = tmp / "battle_9.mp4"
+        build_battle_segment(
+            args.battle_video, bg_9, battle_9,
+            crop=args.crop, overlay_size="1040x758", overlay_pos="20:580",
+            trim_start=args.trim_start, max_duration=battle_max_9,
+            commentary_audio=args.audio,
+        )
+        segs_9.append(battle_9)
+        sb_9_mp4 = tmp / "sb_9.mp4"
+        image_to_clip(sb_9, sb_9_mp4, min(args.scoreboard_duration, 4.0), "1080x1920")
+        segs_9.append(sb_9_mp4)
+        out_9 = args.out_dir / f"{args.left}_vs_{args.right}_short_9x16.mp4"
+        xfade_segments(segs_9, out_9, transition=args.transition, fade_dur=args.fade_duration)
+
+    print(f"Saved 16:9 episode: {out_16}")
+    print(f"Saved 9:16 short:   {out_9}")
+
+
+if __name__ == "__main__":
+    main()
