@@ -96,14 +96,14 @@ def _extract_json_array(raw: str) -> list[dict[str, str]]:
 def generate_script(provider: str, user_prompt: str) -> list[dict[str, str]]:
     if provider == "gemini":
         api_key = os.environ["GEMINI_API_KEY"]
-        model = os.environ.get("GEMINI_SCRIPT_MODEL", "gemini-2.5-flash")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        model = os.environ.get("GEMINI_SCRIPT_MODEL", "gemini-flash-latest")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
             "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
             "contents": [{"parts": [{"text": user_prompt}]}],
             "generationConfig": {"temperature": 0.9, "responseMimeType": "application/json"},
         }
-        r = requests.post(url, json=payload, timeout=60)
+        r = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=60)
         r.raise_for_status()
         text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
         return _extract_json_array(text)
@@ -151,7 +151,7 @@ def synthesize_tts(provider: str, lines: list[dict[str, str]], out_path: Path) -
     if provider == "gemini":
         api_key = os.environ["GEMINI_API_KEY"]
         model = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         dialogue = "\n".join(f"{line['speaker']}: {line['text']}" for line in lines)
         prompt = (
             "Read the following two-host esports shoutcaster dialogue with HUGE energy, excitement, "
@@ -172,7 +172,7 @@ def synthesize_tts(provider: str, lines: list[dict[str, str]], out_path: Path) -
                 },
             },
         }
-        r = requests.post(url, json=payload, timeout=120)
+        r = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=120)
         r.raise_for_status()
         b64 = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
         pcm = base64.b64decode(b64)

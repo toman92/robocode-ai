@@ -326,6 +326,82 @@ def parse_results_csv(results_path: Path | None) -> list[dict[str, str]]:
     return rows
 
 
+def is_interesting_match(results_rows: list[dict[str, str]], min_total_damage: int = 20) -> bool:
+    """Return False for dud/passive matches where bots barely fired or moved."""
+    if len(results_rows) < 2:
+        return False
+    total_dmg = 0
+    for row in results_rows:
+        for key in ("bullet_dmg", "ram_dmg"):
+            nums = re.findall(r"\d+", str(row.get(key, "0")))
+            if nums:
+                total_dmg += int(nums[0])
+    return total_dmg >= min_total_damage
+
+
+def _wrap_text(text: str, max_chars: int = 38) -> list[str]:
+    words = text.split()
+    lines: list[str] = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if len(cand) <= max_chars:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def render_strategy_card_16x9(
+    left: str,
+    right: str,
+    left_bullets: list[str],
+    right_bullets: list[str],
+    subtitle: str = "HOW THEY APPROACHED THE BATTLE",
+) -> Image.Image:
+    """Render a clean 1920x1080 side-by-side Game Plan / Strategy card."""
+    w, h = 1920, 1080
+    canvas = Image.new("RGBA", (w, h), (*BG_DARK, 255))
+    draw_grid(canvas, step=64, color=(255, 255, 255, 14))
+    draw = ImageDraw.Draw(canvas)
+
+    draw.rectangle([0, 0, w, 140], fill=(8, 10, 18, 255))
+    draw.rectangle([0, 138, w, 144], fill=(*GOLD, 255))
+    draw_text_with_shadow(draw, (w / 2, 70), "BOT STRATEGY BREAKDOWN", load_font("condensed", 68), GOLD, stroke_width=3)
+    draw_text_with_shadow(draw, (w / 2, 195), subtitle.upper(), load_font("bold", 26), MUTED, shadow_offset=2)
+
+    panels = [
+        (left, left_bullets, 70, LEFT_ACCENT),
+        (right, right_bullets, w // 2 + 25, RIGHT_ACCENT),
+    ]
+    panel_w = w // 2 - 95
+    panel_y, panel_h = 250, 740
+
+    for name, bullets, px, accent in panels:
+        draw.rounded_rectangle([px, panel_y, px + panel_w, panel_y + panel_h], radius=18, fill=(18, 22, 34, 245), outline=accent, width=4)
+        port = load_fighter_image(name, (150, 150))
+        canvas.paste(port, (px + 34, panel_y + 34))
+        draw.rectangle([px + 32, panel_y + 32, px + 186, panel_y + 186], outline=accent, width=3)
+        draw.text((px + 215, panel_y + 92), pretty_name(name), font=load_font("condensed", 48), fill=WHITE, anchor="lm")
+        draw.text((px + 215, panel_y + 142), "AI GAME PLAN", font=load_font("bold", 24), fill=accent, anchor="lm")
+        draw.line([(px + 34, panel_y + 214), (px + panel_w - 34, panel_y + 214)], fill=(*accent, 140), width=2)
+
+        by = panel_y + 256
+        b_font = load_font("bold", 30)
+        for bullet in bullets[:4]:
+            draw.ellipse([px + 42, by + 10, px + 56, by + 24], fill=accent)
+            for line in _wrap_text(bullet.strip(), max_chars=36)[:3]:
+                draw.text((px + 78, by), line, font=b_font, fill=WHITE, anchor="la")
+                by += 40
+            by += 26
+
+    return canvas.convert("RGB")
+
+
 def render_scoreboard_16x9(
     left: str,
     right: str,

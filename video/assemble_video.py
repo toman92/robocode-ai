@@ -35,6 +35,7 @@ from render_vs_card import (  # noqa: E402
     LEFT_ACCENT,
     RIGHT_ACCENT,
     WHITE,
+    is_interesting_match,
     load_fighter_image,
     load_font,
     load_stats,
@@ -44,6 +45,7 @@ from render_vs_card import (  # noqa: E402
     render_card_9x16,
     render_scoreboard_16x9,
     render_scoreboard_9x16,
+    render_strategy_card_16x9,
 )
 
 
@@ -257,12 +259,18 @@ def main() -> None:
     parser.add_argument("--scoreboard-duration", type=float, default=5.0, help="Seconds to hold final scoreboard card")
     parser.add_argument("--transition", default="fadeblack", help="FFmpeg xfade transition style")
     parser.add_argument("--fade-duration", type=float, default=0.5, help="Transition duration in seconds")
+    parser.add_argument("--strategy-json", type=Path, help="Optional JSON file with {'left': [...], 'right': [...]} strategy bullets for 16:9")
+    parser.add_argument("--strategy-duration", type=float, default=5.0, help="Seconds to show strategy card in 16:9")
+    parser.add_argument("--min-damage", type=int, default=0, help="Skip rendering if total bullet+ram damage is below this (e.g. 20 to skip duds)")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "video" / "out")
     args = parser.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     stats = load_stats()
     results_rows = parse_results_csv(args.results)
+    if args.min_damage > 0 and results_rows and not is_interesting_match(results_rows, args.min_damage):
+        print(f"Skipping dud match (total bullet+ram damage < {args.min_damage}).")
+        return
     raw_duration = probe_duration(args.battle_video)
     battle_max_16 = max(1.0, raw_duration - args.trim_start - args.trim_end) if args.trim_end > 0 else None
     battle_max_9 = min(args.short_duration, battle_max_16) if battle_max_16 else args.short_duration
@@ -295,6 +303,18 @@ def main() -> None:
         vs_16_mp4 = tmp / "vs_16.mp4"
         image_to_clip(vs_16, vs_16_mp4, 3.5, "1920x1080")
         segs_16.append(vs_16_mp4)
+        if args.strategy_json and args.strategy_json.exists():
+            import json as _json
+            strat = _json.loads(args.strategy_json.read_text(encoding="utf-8"))
+            strat_16 = tmp / "strat_16.png"
+            render_strategy_card_16x9(
+                args.left, args.right,
+                strat.get("left", ["No strategy summary provided."]),
+                strat.get("right", ["No strategy summary provided."]),
+            ).save(strat_16)
+            strat_16_mp4 = tmp / "strat_16.mp4"
+            image_to_clip(strat_16, strat_16_mp4, args.strategy_duration, "1920x1080")
+            segs_16.append(strat_16_mp4)
         battle_16 = tmp / "battle_16.mp4"
         build_battle_segment(
             args.battle_video, bg_16, battle_16,
