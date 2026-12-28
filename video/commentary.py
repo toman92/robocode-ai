@@ -30,6 +30,25 @@ from typing import Any
 
 import requests
 
+STRATEGY_PROMPT = """You summarize two AI-written Robocode battle tanks for everyday YouTube viewers.
+Write 3 ultra-short bullets per bot (max 8 words each) in plain, fun English.
+NO coding or math jargon (never say "perpendicular", "linear predictive lead", "latency-adjusted",
+"velocity projection", "boundary margins", or "execute loop").
+Say things like "Circles the enemy and switches direction", "Steers away from walls",
+"Aims ahead of moving targets", "Fires nonstop while dodging".
+Also write a warm 2-line announcer intro (HOST_A then HOST_B, ~10s) for the VS screen,
+a 2-line strategy narration (HOST_A then HOST_B, ~10s), and a punchy 2-line in-match
+hype call (HOST_A then HOST_B, ~8s, NO spoilers).
+Return ONLY valid JSON:
+{
+  "left": ["...","...","..."],
+  "right": ["...","...","..."],
+  "vs_narration": [{"speaker":"HOST_A","text":"..."},{"speaker":"HOST_B","text":"..."}],
+  "strategy_narration": [{"speaker":"HOST_A","text":"..."},{"speaker":"HOST_B","text":"..."}],
+  "inmatch_narration": [{"speaker":"HOST_A","text":"..."},{"speaker":"HOST_B","text":"..."}]
+}"""
+
+
 SYSTEM_PROMPT = """You are writing a high-energy, genuinely funny 2-host esports shoutcaster script
 for "Robocode AI Arena", where AI models write Java battle tanks from scratch and fight 1v1.
 

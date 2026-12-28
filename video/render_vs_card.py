@@ -326,10 +326,18 @@ def parse_results_csv(results_path: Path | None) -> list[dict[str, str]]:
     return rows
 
 
-def is_interesting_match(results_rows: list[dict[str, str]], min_total_damage: int = 20) -> bool:
-    """Return False for dud/passive matches where bots barely fired or moved."""
+def is_interesting_match(
+    results_rows: list[dict[str, str]],
+    min_total_damage: int = 20,
+    log_path: Path | None = None,
+) -> bool:
+    """Return False for dud/passive matches or matches where a bot was disabled/crashed."""
     if len(results_rows) < 2:
         return False
+    if log_path and log_path.exists():
+        log_text = log_path.read_text(encoding="utf-8", errors="ignore").lower()
+        if any(flag in log_text for flag in ("has been disabled", "robot disabled", "stopped due to", "exception:")):
+            return False
     total_dmg = 0
     for row in results_rows:
         for key in ("bullet_dmg", "ram_dmg"):

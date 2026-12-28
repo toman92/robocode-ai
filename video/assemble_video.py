@@ -298,6 +298,7 @@ def main() -> None:
     parser.add_argument("--bumper", type=Path, default=ROOT / "assets" / "intro_bumper.mp4")
     parser.add_argument("--vs-audio", type=Path, help="Optional announcer intro audio played over the VS card")
     parser.add_argument("--results", type=Path, help="Optional results.csv for the end scoreboard card")
+    parser.add_argument("--battle-log", type=Path, help="Optional battle.log / telemetry.log to reject disabled/crashed bots")
     parser.add_argument("--audio", type=Path, help="Optional commentary audio track")
     parser.add_argument("--crop", default="912:664:0:0", help="FFmpeg crop for raw Xvfb battle capture")
     parser.add_argument("--trim-start", type=float, default=0.0, help="Seconds to trim from start of battle video")
@@ -317,8 +318,8 @@ def main() -> None:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     stats = load_stats()
     results_rows = parse_results_csv(args.results)
-    if args.min_damage > 0 and results_rows and not is_interesting_match(results_rows, args.min_damage):
-        print(f"Skipping dud match (total bullet+ram damage < {args.min_damage}).")
+    if args.min_damage > 0 and results_rows and not is_interesting_match(results_rows, args.min_damage, args.battle_log):
+        print(f"Skipping dud/disabled match (total bullet+ram damage < {args.min_damage} or bot disabled).")
         return
     raw_duration = probe_duration(args.battle_video)
     battle_max_16 = max(1.0, raw_duration - args.trim_start - args.trim_end) if args.trim_end > 0 else None
