@@ -166,31 +166,49 @@ def _write_pcm_wav(pcm_bytes: bytes, out_path: Path, sample_rate: int = 24000) -
         wf.writeframes(pcm_bytes)
 
 
-def synthesize_tts(provider: str, lines: list[dict[str, str]], out_path: Path) -> None:
+def synthesize_tts(
+    provider: str,
+    lines: list[dict[str, str]],
+    out_path: Path,
+    single_voice: str | None = None,
+) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     if provider == "gemini":
         api_key = os.environ["GEMINI_API_KEY"]
         model = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        dialogue = "\n".join(f"{line['speaker']}: {line['text']}" for line in lines)
-        prompt = (
-            "Read the following two-host esports shoutcaster dialogue with HUGE energy, excitement, "
-            "natural laughs, fast sports-broadcast pacing, and dramatic emphasis:\n\n"
-            f"{dialogue}"
-        )
+        if single_voice:
+            spoken = " ".join(line["text"] for line in lines)
+            prompt = (
+                "Read this like a witty, relaxed, engaging gaming YouTuber commenting on a live match. "
+                "Keep a natural conversational pace, slight dry humor, and consistent voice throughout. "
+                "Do NOT over-hype or shout like a cheesy commercial:\n\n"
+                f"{spoken}"
+            )
+            speech_config = {
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": single_voice}}
+            }
+        else:
+            dialogue = "\n".join(f"{line['speaker']}: {line['text']}" for line in lines)
+            prompt = (
+                "Read the following two-host esports shoutcaster dialogue with natural energy, "
+                "good timing, and consistent voices throughout:\n\n"
+                f"{dialogue}"
+            )
+            speech_config = {
+                "multiSpeakerVoiceConfig": {
+                    "speakerVoiceConfigs": [
+                        {"speaker": "HOST_A", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}},
+                        {"speaker": "HOST_B", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Fenrir"}}},
+                    ]
+                }
+            }
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
-                "speechConfig": {
-                    "multiSpeakerVoiceConfig": {
-                        "speakerVoiceConfigs": [
-                            {"speaker": "HOST_A", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}},
-                            {"speaker": "HOST_B", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Fenrir"}}},
-                        ]
-                    }
-                },
+                "speechConfig": speech_config,
             },
         }
         r = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=120)
@@ -256,6 +274,7 @@ def main() -> None:
     parser.add_argument("--script-provider", choices=["gemini", "openai", "ollama"], default="gemini")
     parser.add_argument("--tts-provider", choices=["gemini", "openai", "kokoro"], default="gemini")
     parser.add_argument("--script-file", type=Path, help="Skip LLM and read existing JSON script")
+    parser.add_argument("--single-voice", help="Optional single Gemini prebuilt voice name (e.g. Puck) for consistent narration")
     parser.add_argument("--out", type=Path, required=True, help="Output audio path (.wav or .mp3)")
     parser.add_argument("--save-script", type=Path, help="Optional path to save generated script JSON")
     args = parser.parse_args()
@@ -277,7 +296,7 @@ def main() -> None:
             args.save_script.write_text(json.dumps(lines, indent=2), encoding="utf-8")
             print(f"Saved script: {args.save_script}")
 
-    synthesize_tts(args.tts_provider, lines, args.out)
+    synthesize_tts(args.tts_provider, lines, args.out, single_voice=args.single_voice)
     print(f"Saved commentary audio: {args.out}")
 
 
