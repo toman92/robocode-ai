@@ -93,7 +93,7 @@ EOF
             ffmpeg -y -loglevel warning \
                 -f x11grab -framerate "${RECORD_FPS}" -video_size "${RECORD_RES}" \
                 -i :99.0 \
-                -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart \
+                -c:v libx264 -preset fast -crf 16 -pix_fmt yuv420p -movflags +faststart \
                 "$VIDEO_OUT" > /arena/ffmpeg.log 2>&1 &
             FFMPEG_PID=$!
         fi

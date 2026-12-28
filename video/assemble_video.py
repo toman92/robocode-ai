@@ -121,8 +121,8 @@ def image_to_clip(
     size: str,
     fps: int = 30,
     audio_path: Path | None = None,
-    lead_in: float = 0.35,
-    tail_pad: float = 0.65,
+    lead_in: float = 0.15,
+    tail_pad: float = 0.25,
 ) -> None:
     w, h = size.split("x")
     if audio_path and audio_path.exists():
@@ -139,8 +139,8 @@ def image_to_clip(
             ),
             "-vf", f"scale={w}:{h},setsar=1,fps={fps},format=yuv420p",
             "-map", "0:v:0", "-map", "[aout]",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-            "-c:a", "aac", "-b:a", "160k", "-t", f"{clip_dur:.3f}",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+            "-c:a", "aac", "-b:a", "192k", "-t", f"{clip_dur:.3f}",
             str(out_mp4),
         ])
     else:
@@ -149,7 +149,7 @@ def image_to_clip(
             "-loop", "1", "-t", str(duration), "-i", str(img_path),
             "-f", "lavfi", "-t", str(duration), "-i", "anullsrc=r=44100:cl=stereo",
             "-vf", f"scale={w}:{h},setsar=1,fps={fps},format=yuv420p",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17",
             "-c:a", "aac", "-b:a", "128k", "-shortest",
             str(out_mp4),
         ])
@@ -179,8 +179,8 @@ def build_battle_segment(
     max_duration: float | None = None,
     commentary_audio: Path | None = None,
     fps: int = 30,
-    lead_in: float = 0.45,
-    tail_pad: float = 0.75,
+    lead_in: float = 0.20,
+    tail_pad: float = 0.30,
 ) -> None:
     ow, oh = overlay_size.split("x")
     raw_dur = probe_duration(battle_video)
@@ -220,8 +220,8 @@ def build_battle_segment(
     cmd += [
         "-filter_complex", filter_complex,
         "-map", "[outv]", "-map", "[outa]",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-        "-c:a", "aac", "-b:a", "160k",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+        "-c:a", "aac", "-b:a", "192k",
         "-t", f"{total_dur:.3f}",
         str(out_mp4),
     ]
@@ -279,8 +279,8 @@ def xfade_segments(segments: list[Path], out_mp4: Path, transition: str = "fadeb
     cmd += [
         "-filter_complex", ";".join(filter_parts),
         "-map", cur_v, "-map", cur_a,
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-        "-c:a", "aac", "-b:a", "160k",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+        "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart",
         str(out_mp4),
     ]
