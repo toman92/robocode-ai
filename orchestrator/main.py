@@ -210,30 +210,65 @@ NUM_CTX = 8192
 # (default keep_alive is 5m), which would force an avoidable full reload.
 KEEP_ALIVE = "30m"
 
+def parse_model_spec(model_spec: str) -> tuple[str, str]:
+    """Parse '<provider>/<model>' into (provider, model_id), defaulting to ollama."""
+    for prefix in ("openrouter/", "gemini/", "openai/", "ollama/"):
+        if model_spec.startswith(prefix):
+            return prefix[:-1], model_spec[len(prefix):]
+    return "ollama", model_spec
+
+
 def generate_robot(model: str, robot_name: str, prompt: str, match_num, reason: str) -> tuple:
     console.print(f"[bold cyan][Match {match_num}][/bold cyan] [bold yellow]{robot_name}[/bold yellow] ({model}): {reason}")
-    # think=False avoids wasting the num_predict budget on a reasoning preamble
-    # for hybrid-reasoning models (DeepSeek-R1, Qwen3, ...); non-reasoning
-    # models ignore the field.
-    payload = {
-        "model": model, "prompt": prompt, "stream": False, "think": False,
-        "keep_alive": KEEP_ALIVE,
-        "options": {"temperature": 0.2, "num_predict": NUM_PREDICT_DEFAULT, "num_ctx": NUM_CTX},
-    }
+    provider, model_id = parse_model_spec(model)
 
     try:
-        response = requests.post(f"{OLLAMA_URL}/api/generate", json=payload)
-        response.raise_for_status()
-        data = response.json()
-
-        if data.get("done_reason") == "length" and payload["options"]["num_predict"] < NUM_PREDICT_RETRY:
-            console.print(f"  [yellow]{robot_name}: generation was truncated (hit num_predict limit), retrying with a larger budget.[/yellow]")
-            payload["options"]["num_predict"] = NUM_PREDICT_RETRY
+        if provider == "ollama":
+            # think=False avoids wasting the num_predict budget on a reasoning preamble
+            # for hybrid-reasoning models (DeepSeek-R1, Qwen3, ...); non-reasoning
+            # models ignore the field.
+            payload = {
+                "model": model_id, "prompt": prompt, "stream": False, "think": False,
+                "keep_alive": KEEP_ALIVE,
+                "options": {"temperature": 0.2, "num_predict": NUM_PREDICT_DEFAULT, "num_ctx": NUM_CTX},
+            }
             response = requests.post(f"{OLLAMA_URL}/api/generate", json=payload)
             response.raise_for_status()
             data = response.json()
 
-        raw_response = data.get("response", "")
+            if data.get("done_reason") == "length" and payload["options"]["num_predict"] < NUM_PREDICT_RETRY:
+                console.print(f"  [yellow]{robot_name}: generation was truncated (hit num_predict limit), retrying with a larger budget.[/yellow]")
+                payload["options"]["num_predict"] = NUM_PREDICT_RETRY
+                response = requests.post(f"{OLLAMA_URL}/api/generate", json=payload)
+                response.raise_for_status()
+                data = response.json()
+
+            raw_response = data.get("response", "")
+        elif provider == "gemini":
+            api_key = os.environ["GEMINI_API_KEY"]
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.2, "maxOutputTokens": NUM_PREDICT_RETRY},
+            }
+            response = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=120)
+            response.raise_for_status()
+            raw_response = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        elif provider in ("openrouter", "openai"):
+            if provider == "openrouter":
+                client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"])
+            else:
+                client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+            resp = client.chat.completions.create(
+                model=model_id,
+                temperature=0.2,
+                max_tokens=NUM_PREDICT_RETRY,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            raw_response = resp.choices[0].message.content or ""
+        else:
+            return f"// API Error: Unsupported provider '{provider}'", "", ""
+
         llm_code = clean_code(raw_response)
 
         if len(llm_code) < 10: return "GENERATION_FAILED: The model returned no code logic.", "", raw_response
