@@ -745,8 +745,8 @@ def main():
         
         logging.basicConfig(filename=os.path.join(session_dir, "orchestrator.log"), level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", force=True)
         
-        template_path = config.get("template_path", "orchestrator/templates/v1_basic_template.java")
-        prompt_path = config.get("prompt_path", "orchestrator/prompts/v1_full_class.txt")
+        template_path = config.get("template_path", "orchestrator/templates/v11_api_robot_template.java")
+        prompt_path = config.get("prompt_path", "orchestrator/prompts/v11_prompt.txt")
         
         with open(template_path, "r") as f: template_content = f.read()
         with open(prompt_path, "r") as f: prompt_template = f.read()

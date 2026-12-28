@@ -1,0 +1,130 @@
+{
+    "Phi4Mini_3_8b": {
+        "matches_played": 3,
+        "matches_won": 1,
+        "total_score": 60,
+        "highest_score": 60,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "CodeLlama_7b": {
+        "matches_played": 6,
+        "matches_won": 1,
+        "total_score": 580,
+        "highest_score": 276,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "Qwen3_5_4b": {
+        "matches_played": 3,
+        "matches_won": 0,
+        "total_score": 0,
+        "highest_score": 0,
+        "lowest_score": 999999,
+        "total_ticks": 0
+    },
+    "Qwen2_5_Coder_7b": {
+        "matches_played": 12,
+        "matches_won": 7,
+        "total_score": 4380,
+        "highest_score": 1800,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "Llama3_1_8b": {
+        "matches_played": 6,
+        "matches_won": 0,
+        "total_score": 0,
+        "highest_score": 0,
+        "lowest_score": 999999,
+        "total_ticks": 0
+    },
+    "Qwen3_8b": {
+        "matches_played": 3,
+        "matches_won": 0,
+        "total_score": 0,
+        "highest_score": 0,
+        "lowest_score": 999999,
+        "total_ticks": 0
+    },
+    "Nemotron3Nano_4b": {
+        "matches_played": 3,
+        "matches_won": 0,
+        "total_score": 1191,
+        "highest_score": 1121,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "YiCoder_9b": {
+        "matches_played": 10,
+        "matches_won": 8,
+        "total_score": 5679,
+        "highest_score": 2274,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "DeepSeekR1_8b": {
+        "matches_played": 3,
+        "matches_won": 0,
+        "total_score": 0,
+        "highest_score": 0,
+        "lowest_score": 999999,
+        "total_ticks": 0
+    },
+    "DeepseekCoder_6_7b": {
+        "matches_played": 12,
+        "matches_won": 9,
+        "total_score": 5591,
+        "highest_score": 2905,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "DeepSeekR1_7b": {
+        "matches_played": 3,
+        "matches_won": 0,
+        "total_score": 0,
+        "highest_score": 0,
+        "lowest_score": 999999,
+        "total_ticks": 0
+    },
+    "CodeGemma_7b": {
+        "matches_played": 7,
+        "matches_won": 3,
+        "total_score": 473,
+        "highest_score": 150,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "Olmo2_7b": {
+        "matches_played": 3,
+        "matches_won": 0,
+        "total_score": 532,
+        "highest_score": 224,
+        "lowest_score": 148,
+        "total_ticks": 0
+    },
+    "Magicoder_7b": {
+        "matches_played": 9,
+        "matches_won": 3,
+        "total_score": 1908,
+        "highest_score": 600,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "GraniteCode_8b": {
+        "matches_played": 6,
+        "matches_won": 0,
+        "total_score": 0,
+        "highest_score": 0,
+        "lowest_score": 0,
+        "total_ticks": 0
+    },
+    "CodeQwen_7b": {
+        "matches_played": 3,
+        "matches_won": 0,
+        "total_score": 0,
+        "highest_score": 0,
+        "lowest_score": 0,
+        "total_ticks": 0
+    }
+}

@@ -6,6 +6,10 @@ arena/*.log
 arena/results.csv
 arena/tournament_report.txt
 arena/match.battle
+arena/tps.config
+arena/robots/robot.database
+arena/start_battle.flag
+arena/stop.flag
 
 # Specific documentation files
 documentation_review.md
@@ -16,14 +20,19 @@ tournament_strategy.md
 # Archived log backups
 arena_logs_backup_*.zip
 
-# Python bytecode
+# Python bytecode & test cache
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.pytest_cache/
 
 # Build artifacts / generated bots
 arena/robots/aibots/
+
+# Environment / secrets (for future cloud AI providers)
+.env
+.env.local
 
 # Standard OS/IDE/Temp artifacts
 .DS_Store
@@ -31,8 +40,10 @@ arena/robots/aibots/
 .idea/
 *.swp
 *.tmp
+layout.kdl
 
-# Gemini CLI & Project Instructions
+# AI CLI & Project Instructions
 .gemini
 .antigravitycli
+.claude/
 GEMINI.md
