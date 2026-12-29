@@ -2,7 +2,7 @@
   "timezone": "Europe/Dublin",
   "hour": 9,
   "minute": 0,
-  "last_scheduled_date": "2027-01-05",
+  "last_scheduled_date": "2027-01-08",
   "episodes": [
     {
       "episode_dir": "20261228_episode_03_trilogy_tps20",
@@ -54,6 +54,27 @@
       "publish_at_utc": "2027-01-05T09:00:00Z",
       "episode_url": "https://youtu.be/4R2hcSBZj3I",
       "short_url": "https://youtube.com/shorts/awHbHdch3M8"
+    },
+    {
+      "episode_dir": "20261229_episode_10_bronze_game1",
+      "local_date": "2027-01-06",
+      "publish_at_utc": "2027-01-06T09:00:00Z",
+      "episode_url": "https://youtu.be/CH37pro9y7A",
+      "short_url": "https://youtube.com/shorts/jsc87v9SKO0"
+    },
+    {
+      "episode_dir": "20261229_episode_11_bronze_game2",
+      "local_date": "2027-01-07",
+      "publish_at_utc": "2027-01-07T09:00:00Z",
+      "episode_url": "https://youtu.be/euYWfdfGM_s",
+      "short_url": "https://youtube.com/shorts/A72Bal3aSnE"
+    },
+    {
+      "episode_dir": "20261229_episode_12_season_finale",
+      "local_date": "2027-01-08",
+      "publish_at_utc": "2027-01-08T09:00:00Z",
+      "episode_url": "https://youtu.be/63y-okvie8E",
+      "short_url": "https://youtube.com/shorts/xiDYz5PWfBY"
     }
   ]
 }
