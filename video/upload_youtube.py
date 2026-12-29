@@ -18,13 +18,72 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SECRETS = ROOT / "video" / "client_secrets.json"
 DEFAULT_TOKEN = ROOT / "video" / "youtube_token.json"
+DEFAULT_SCHEDULE = ROOT / "video" / "publish_schedule.json"
+DEFAULT_TZ = "Europe/Dublin"
+DEFAULT_HOUR = 9
+DEFAULT_MINUTE = 0
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+
+
+def next_schedule_slot(
+    schedule_path: Path = DEFAULT_SCHEDULE,
+    tz_name: str = DEFAULT_TZ,
+    hour: int = DEFAULT_HOUR,
+    minute: int = DEFAULT_MINUTE,
+) -> tuple[str, str]:
+    """Return (local_date_str, utc_iso_publish_at) for the next 09:00 Irish-time slot."""
+    tz = ZoneInfo(tz_name)
+    now_local = datetime.now(tz)
+    if schedule_path.exists():
+        data = json.loads(schedule_path.read_text(encoding="utf-8"))
+        last_str = data.get("last_scheduled_date")
+    else:
+        data = {"timezone": tz_name, "hour": hour, "minute": minute, "episodes": []}
+        last_str = None
+
+    if last_str:
+        next_date = datetime.strptime(last_str, "%Y-%m-%d").date() + timedelta(days=1)
+    else:
+        next_date = (now_local + timedelta(days=1)).date()
+
+    local_dt = datetime.combine(next_date, time(hour, minute), tzinfo=tz)
+    if local_dt <= now_local:
+        next_date = (now_local + timedelta(days=1)).date()
+        local_dt = datetime.combine(next_date, time(hour, minute), tzinfo=tz)
+
+    utc_dt = local_dt.astimezone(timezone.utc)
+    return next_date.isoformat(), utc_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def record_schedule_slot(
+    schedule_path: Path,
+    episode_dir: Path,
+    local_date: str,
+    publish_at_utc: str,
+    receipt: dict[str, Any],
+    tz_name: str = DEFAULT_TZ,
+) -> None:
+    if schedule_path.exists():
+        data = json.loads(schedule_path.read_text(encoding="utf-8"))
+    else:
+        data = {"timezone": tz_name, "hour": DEFAULT_HOUR, "minute": DEFAULT_MINUTE, "episodes": []}
+    data["last_scheduled_date"] = local_date
+    data.setdefault("episodes", []).append({
+        "episode_dir": episode_dir.name,
+        "local_date": local_date,
+        "publish_at_utc": publish_at_utc,
+        "episode_url": receipt.get("episode_url"),
+        "short_url": receipt.get("short_url"),
+    })
+    schedule_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def get_authenticated_service(secrets_path: Path = DEFAULT_SECRETS, token_path: Path = DEFAULT_TOKEN):
@@ -72,8 +131,16 @@ def upload_video(
     tags: list[str],
     privacy_status: str = "unlisted",
     category_id: str = "20",  # Gaming
+    publish_at: str | None = None,
 ) -> str:
     from googleapiclient.http import MediaFileUpload
+
+    status: dict[str, Any] = {
+        "privacyStatus": "private" if publish_at else privacy_status,
+        "selfDeclaredMadeForKids": False,
+    }
+    if publish_at:
+        status["publishAt"] = publish_at
 
     body = {
         "snippet": {
@@ -82,7 +149,7 @@ def upload_video(
             "tags": tags[:15],
             "categoryId": category_id,
         },
-        "status": {"privacyStatus": privacy_status, "selfDeclaredMadeForKids": False},
+        "status": status,
     }
     media = MediaFileUpload(str(video_path), chunksize=-1, resumable=True)
     req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
@@ -98,12 +165,20 @@ def upload_episode_bundle(
     privacy_status: str = "unlisted",
     include_short: bool = True,
     force: bool = False,
+    publish_at: str | None = None,
+    auto_schedule: bool = False,
+    schedule_path: Path = DEFAULT_SCHEDULE,
 ) -> dict[str, Any]:
     receipt_path = ep_dir / "youtube_upload.json"
     if receipt_path.exists() and not force:
         existing = json.loads(receipt_path.read_text(encoding="utf-8"))
         print(f"Already uploaded ({receipt_path.name}): {existing}. Pass --force to re-upload.")
         return existing
+
+    local_date: str | None = None
+    if auto_schedule and not publish_at:
+        local_date, publish_at = next_schedule_slot(schedule_path)
+        print(f"🗓️ Auto-scheduled {ep_dir.name} for {local_date} 09:00 {DEFAULT_TZ} ({publish_at})")
 
     files = find_episode_files(ep_dir)
     if not files["meta"] or not files["wide"]:
@@ -112,16 +187,19 @@ def upload_episode_bundle(
     meta = json.loads(files["meta"].read_text(encoding="utf-8"))
     tags = list(meta.get("tags", ["robocode", "ai", "coding"]))
 
+    effective_privacy = "private" if publish_at else privacy_status
     wide_id = upload_video(
         youtube,
         files["wide"],
         title=meta.get("title", ep_dir.name),
         description=meta.get("description", ""),
         tags=tags,
-        privacy_status=privacy_status,
+        privacy_status=effective_privacy,
+        publish_at=publish_at,
     )
     wide_url = f"https://youtu.be/{wide_id}"
-    print(f"✅ Uploaded 16:9 episode ({privacy_status}): {wide_url}")
+    label = f"scheduled {publish_at}" if publish_at else effective_privacy
+    print(f"✅ Uploaded 16:9 episode ({label}): {wide_url}")
 
     if files["thumb"]:
         from googleapiclient.http import MediaFileUpload
@@ -133,10 +211,14 @@ def upload_episode_bundle(
         print("🖼️ Custom thumbnail applied.")
 
     receipt: dict[str, Any] = {
-        "privacy_status": privacy_status,
+        "privacy_status": effective_privacy,
         "episode_video_id": wide_id,
         "episode_url": wide_url,
     }
+    if publish_at:
+        receipt["publish_at_utc"] = publish_at
+    if local_date:
+        receipt["local_date"] = local_date
 
     if include_short and files["short"]:
         short_desc = f"Full battle & strategy breakdown: {wide_url}\n\n{meta.get('description', '')}"
@@ -149,21 +231,27 @@ def upload_episode_bundle(
             title=short_title,
             description=short_desc,
             tags=tags + ["shorts"],
-            privacy_status=privacy_status,
+            privacy_status=effective_privacy,
+            publish_at=publish_at,
         )
         receipt["short_video_id"] = short_id
         receipt["short_url"] = f"https://youtube.com/shorts/{short_id}"
-        print(f"✅ Uploaded 9:16 Short ({privacy_status}): {receipt['short_url']}")
+        print(f"✅ Uploaded 9:16 Short ({label}): {receipt['short_url']}")
 
     receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+    if local_date and publish_at:
+        record_schedule_slot(schedule_path, ep_dir, local_date, publish_at, receipt)
     return receipt
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Upload Robocode AI episodes to YouTube as unlisted/private.")
+    parser = argparse.ArgumentParser(description="Upload Robocode AI episodes to YouTube as unlisted/private/scheduled.")
     parser.add_argument("episode_dir", nargs="?", type=Path, help="Episode folder in video/out/")
     parser.add_argument("--auth", action="store_true", help="Run one-time OAuth flow and save token")
     parser.add_argument("--privacy", choices=["private", "unlisted"], default="unlisted")
+    parser.add_argument("--auto-schedule", action="store_true", help="Schedule next 09:00 Europe/Dublin slot via video/publish_schedule.json")
+    parser.add_argument("--publish-at", type=str, default=None, help="Explicit UTC ISO8601 publishAt timestamp (e.g. 2027-01-01T09:00:00Z)")
+    parser.add_argument("--schedule-file", type=Path, default=DEFAULT_SCHEDULE)
     parser.add_argument("--no-short", action="store_true", help="Upload only the 16:9 episode")
     parser.add_argument("--force", action="store_true", help="Re-upload even if youtube_upload.json exists")
     parser.add_argument("--secrets", type=Path, default=DEFAULT_SECRETS)
@@ -183,6 +271,9 @@ def main() -> None:
         privacy_status=args.privacy,
         include_short=not args.no_short,
         force=args.force,
+        publish_at=args.publish_at,
+        auto_schedule=args.auto_schedule,
+        schedule_path=args.schedule_file,
     )
 
 
