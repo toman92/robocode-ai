@@ -243,7 +243,12 @@ def probe_duration(path: Path) -> float:
 
 
 def xfade_segments(segments: list[Path], out_mp4: Path, transition: str = "fadeblack", fade_dur: float = 0.5) -> None:
-    """Stitch video segments with smooth xfade + acrossfade transitions."""
+    """Stitch video segments with smooth xfade transitions and drift-free exact-offset audio.
+
+    Using chained acrossfade across many AAC segments introduces ~0.3-0.5s of
+    cumulative audio drift per join. Instead, we place each segment's audio at
+    the exact millisecond its video segment begins using adelay + amix.
+    """
     if len(segments) == 1:
         shutil.copy(segments[0], out_mp4)
         return
@@ -254,32 +259,41 @@ def xfade_segments(segments: list[Path], out_mp4: Path, transition: str = "fadeb
         cmd += ["-i", str(seg)]
 
     filter_parts: list[str] = []
-    # Normalize timebase/audio rate across inputs before xfade
+    starts: list[float] = [0.0]
     for i in range(len(segments)):
         filter_parts.append(f"[{i}:v]fps=30,format=yuv420p,settb=AVTB[v{i}]")
-        filter_parts.append(f"[{i}:a]aformat=sample_rates=44100:channel_layouts=stereo[a{i}]")
 
     cur_v = "[v0]"
-    cur_a = "[a0]"
     elapsed = durations[0]
     for i in range(1, len(segments)):
         actual_fade = min(fade_dur, durations[i - 1] * 0.4, durations[i] * 0.4)
         offset = max(0.0, elapsed - actual_fade)
+        starts.append(offset)
         next_v = f"[vx{i}]"
-        next_a = f"[ax{i}]"
         filter_parts.append(
             f"{cur_v}[v{i}]xfade=transition={transition}:duration={actual_fade:.3f}:offset={offset:.3f}{next_v}"
         )
-        filter_parts.append(
-            f"{cur_a}[a{i}]acrossfade=d={actual_fade:.3f}:c1=tri:c2=tri{next_a}"
-        )
         cur_v = next_v
-        cur_a = next_a
         elapsed = offset + durations[i]
+
+    audio_labels: list[str] = []
+    for i, start_s in enumerate(starts):
+        delay_ms = int(round(start_s * 1000))
+        lbl = f"[a{i}]"
+        filter_parts.append(
+            f"[{i}:a]aformat=sample_rates=44100:channel_layouts=stereo,"
+            f"adelay={delay_ms}|{delay_ms},apad=whole_dur={elapsed:.3f}{lbl}"
+        )
+        audio_labels.append(lbl)
+
+    filter_parts.append(
+        f"{''.join(audio_labels)}amix=inputs={len(audio_labels)}:duration=first:dropout_transition=0:normalize=0[aout]"
+    )
 
     cmd += [
         "-filter_complex", ";".join(filter_parts),
-        "-map", cur_v, "-map", cur_a,
+        "-map", cur_v, "-map", "[aout]",
+        "-t", f"{elapsed:.3f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", "17",
         "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart",
