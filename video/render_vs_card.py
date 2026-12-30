@@ -57,17 +57,37 @@ def load_font(style: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.Image
     return ImageFont.load_default()
 
 
+SEASON_RECORDS_PATH = ROOT / "arena" / "season_records.json"
+
+
 def load_stats(stats_path: Path = STATS_PATH) -> dict[str, dict[str, Any]]:
-    if not stats_path.exists():
-        return {}
-    with open(stats_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    data: dict[str, dict[str, Any]] = {}
+    if stats_path.exists():
+        with open(stats_path, "r", encoding="utf-8") as f:
+            data.update(json.load(f))
+    if SEASON_RECORDS_PATH.exists():
+        with open(SEASON_RECORDS_PATH, "r", encoding="utf-8") as f:
+            data.update(json.load(f))
+    return data
 
 
 def format_stats_line(model: str, stats: dict[str, dict[str, Any]]) -> tuple[str, str]:
     entry = stats.get(model)
     if not entry:
         return "DEBUT", "NEW CHALLENGER"
+    if "series_wins" in entry:
+        sw = int(entry.get("series_wins", 0))
+        sl = int(entry.get("series_losses", 0))
+        rw = int(entry.get("rounds_won", 0))
+        rl = int(entry.get("rounds_lost", 0))
+        matches = int(entry.get("matches", sw + sl))
+        badge = str(entry.get("badge", "")).strip()
+        if matches <= 0:
+            return "DEBUT", badge or "NEW CHALLENGER"
+        avg_score = int(entry.get("total_score", 0)) / matches
+        top = f"{sw}W-{sl}L" + (f"  •  {badge}" if badge else "")
+        bot = f"AVG {avg_score:.0f}  •  {rw}R-{rl}R"
+        return top, bot
     played = entry.get("matches_played", 0)
     won = entry.get("matches_won", 0)
     total = entry.get("total_score", 0)

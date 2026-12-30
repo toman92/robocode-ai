@@ -1,0 +1,102 @@
+{
+  "GPTLuna": {
+    "series_wins": 12,
+    "series_losses": 0,
+    "rounds_won": 35,
+    "rounds_lost": 1,
+    "titles": 2,
+    "total_score": 5279,
+    "matches": 12,
+    "badge": "2x CHAMP"
+  },
+  "GeminiFlash": {
+    "series_wins": 2,
+    "series_losses": 4,
+    "rounds_won": 6,
+    "rounds_lost": 12,
+    "titles": 0,
+    "total_score": 1529,
+    "matches": 6,
+    "badge": "S1 SILVER"
+  },
+  "ClaudeHaiku": {
+    "series_wins": 3,
+    "series_losses": 3,
+    "rounds_won": 10,
+    "rounds_lost": 8,
+    "titles": 0,
+    "total_score": 2155,
+    "matches": 6,
+    "badge": "S1 BRONZE"
+  },
+  "Grok": {
+    "series_wins": 1,
+    "series_losses": 5,
+    "rounds_won": 4,
+    "rounds_lost": 14,
+    "titles": 0,
+    "total_score": 1266,
+    "matches": 6,
+    "badge": "S1 4TH"
+  },
+  "Glm53Flash": {
+    "series_wins": 2,
+    "series_losses": 4,
+    "rounds_won": 5,
+    "rounds_lost": 13,
+    "titles": 0,
+    "total_score": 1354,
+    "matches": 6,
+    "badge": "S2 SILVER"
+  },
+  "Qwen3Coder": {
+    "series_wins": 3,
+    "series_losses": 3,
+    "rounds_won": 10,
+    "rounds_lost": 8,
+    "titles": 0,
+    "total_score": 2138,
+    "matches": 6,
+    "badge": "S2 BRONZE"
+  },
+  "DeepseekFlash": {
+    "series_wins": 1,
+    "series_losses": 5,
+    "rounds_won": 4,
+    "rounds_lost": 14,
+    "titles": 0,
+    "total_score": 846,
+    "matches": 6,
+    "badge": "S2 4TH"
+  },
+  "ClaudeSonnet56": {
+    "series_wins": 0,
+    "series_losses": 0,
+    "rounds_won": 0,
+    "rounds_lost": 0,
+    "titles": 0,
+    "total_score": 0,
+    "matches": 0,
+    "badge": "S3 DEBUT"
+  },
+  "Gemini4Hydrogen": {
+    "series_wins": 0,
+    "series_losses": 0,
+    "rounds_won": 0,
+    "rounds_lost": 0,
+    "titles": 0,
+    "total_score": 0,
+    "matches": 0,
+    "badge": "S3 DEBUT"
+  },
+  "Glm54": {
+    "series_wins": 0,
+    "series_losses": 0,
+    "rounds_won": 0,
+    "rounds_lost": 0,
+    "titles": 0,
+    "total_score": 0,
+    "matches": 0,
+    "badge": "S3 DEBUT"
+  }
+}
