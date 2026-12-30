@@ -2,7 +2,7 @@
   "timezone": "Europe/Dublin",
   "hour": 9,
   "minute": 0,
-  "last_scheduled_date": "2026-12-30",
+  "last_scheduled_date": "2027-01-01",
   "playlists": {
     "season_1": "PLcBUQgEa3HXI",
     "season_2": "PLbKS5jeLq188",
@@ -15,6 +15,20 @@
       "publish_at_utc": "public",
       "episode_url": "https://youtu.be/jFw-xLhL2_Y",
       "short_url": "https://youtube.com/shorts/h0CiwcF4osU"
+    },
+    {
+      "episode_dir": "20261230_s3_ep02_glm54_vs_luna",
+      "local_date": "2026-12-31",
+      "publish_at_utc": "2026-12-31T09:00:00Z",
+      "episode_url": "https://youtu.be/zFig8lurvkA",
+      "short_url": "https://youtube.com/shorts/m8_0AO_Pd0s"
+    },
+    {
+      "episode_dir": "20261230_s3_ep03_glm54_vs_luna",
+      "local_date": "2027-01-01",
+      "publish_at_utc": "2027-01-01T09:00:00Z",
+      "episode_url": "https://youtu.be/v9wDP5tS3T8",
+      "short_url": "https://youtube.com/shorts/mlxz0mU-f6c"
     }
   ]
 }

@@ -3,6 +3,7 @@
 A containerized arena where local LLMs (via [Ollama](https://ollama.com/)) write, compile, iteratively improve, and battle Java-based [Robocode](https://robocode.sourceforge.io/) tanks against each other — complete with 11 progressive bot templates, single-elimination tournament brackets, a global leaderboard, and optional AI esports commentary with [Kokoro TTS](https://github.com/remsky/kokoro-fastapi).
 
 > Current local benchmark standings are tracked in [`arena/global_leaderboard.md`](arena/global_leaderboard.md).
+> Published YouTube match bot code lives under [`published_bots/`](published_bots/) (see [`HANDOFF.md`](HANDOFF.md) for active season status and resume notes).
 
 ## Features
 
