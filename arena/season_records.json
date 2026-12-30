@@ -1,13 +1,43 @@
 {
   "GPTLuna": {
-    "series_wins": 12,
-    "series_losses": 0,
-    "rounds_won": 35,
-    "rounds_lost": 1,
+    "series_wins": 14,
+    "series_losses": 3,
+    "rounds_won": 45,
+    "rounds_lost": 16,
     "titles": 2,
-    "total_score": 5279,
-    "matches": 12,
-    "badge": "2x CHAMP"
+    "total_score": 7365,
+    "matches": 17,
+    "badge": "2x CHAMP • S3 SILVER"
+  },
+  "ClaudeSonnet56": {
+    "series_wins": 4,
+    "series_losses": 0,
+    "rounds_won": 20,
+    "rounds_lost": 0,
+    "titles": 1,
+    "total_score": 2841,
+    "matches": 4,
+    "badge": "S3 CHAMP (20-0R)"
+  },
+  "Gemini4Hydrogen": {
+    "series_wins": 2,
+    "series_losses": 3,
+    "rounds_won": 10,
+    "rounds_lost": 15,
+    "titles": 0,
+    "total_score": 1747,
+    "matches": 5,
+    "badge": "S3 BRONZE"
+  },
+  "Glm54": {
+    "series_wins": 2,
+    "series_losses": 4,
+    "rounds_won": 10,
+    "rounds_lost": 20,
+    "titles": 0,
+    "total_score": 2032,
+    "matches": 6,
+    "badge": "S3 4TH"
   },
   "GeminiFlash": {
     "series_wins": 2,
@@ -68,35 +98,5 @@
     "total_score": 846,
     "matches": 6,
     "badge": "S2 4TH"
-  },
-  "ClaudeSonnet56": {
-    "series_wins": 0,
-    "series_losses": 0,
-    "rounds_won": 0,
-    "rounds_lost": 0,
-    "titles": 0,
-    "total_score": 0,
-    "matches": 0,
-    "badge": "S3 DEBUT"
-  },
-  "Gemini4Hydrogen": {
-    "series_wins": 0,
-    "series_losses": 0,
-    "rounds_won": 0,
-    "rounds_lost": 0,
-    "titles": 0,
-    "total_score": 0,
-    "matches": 0,
-    "badge": "S3 DEBUT"
-  },
-  "Glm54": {
-    "series_wins": 0,
-    "series_losses": 0,
-    "rounds_won": 0,
-    "rounds_lost": 0,
-    "titles": 0,
-    "total_score": 0,
-    "matches": 0,
-    "badge": "S3 DEBUT"
   }
 }

@@ -1,0 +1,18 @@
+{
+  "season": 3,
+  "format": "True Best-of-3 (stop at 2-0), 5 rounds per match, highlights-only 9:16 Shorts",
+  "bucket_order": [
+    "GPTLuna",
+    "ClaudeSonnet56",
+    "Gemini4Hydrogen",
+    "Glm54"
+  ],
+  "sf1": [
+    "Glm54",
+    "GPTLuna"
+  ],
+  "sf2": [
+    "Gemini4Hydrogen",
+    "ClaudeSonnet56"
+  ]
+}
