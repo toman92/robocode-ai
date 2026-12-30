@@ -2,79 +2,19 @@
   "timezone": "Europe/Dublin",
   "hour": 9,
   "minute": 0,
-  "last_scheduled_date": "2027-01-08",
+  "last_scheduled_date": "2026-12-30",
+  "playlists": {
+    "season_1": "PLcBUQgEa3HXI",
+    "season_2": "PLbKS5jeLq188",
+    "season_3": "PLX9RqpENqIbU"
+  },
   "episodes": [
     {
-      "episode_dir": "20261228_episode_03_trilogy_tps20",
+      "episode_dir": "20261230_s3_ep01_glm54_vs_luna",
       "local_date": "2026-12-30",
-      "publish_at_utc": "2026-12-30T09:00:00Z",
-      "episode_url": "https://youtu.be/u_qr38C7l4M",
-      "short_url": "https://youtube.com/shorts/2Rs0t3tfyVE",
-      "note": "Scheduled manually in YouTube Studio"
-    },
-    {
-      "episode_dir": "20261228_episode_04_gemini_vs_grok_tps20",
-      "local_date": "2026-12-31",
-      "publish_at_utc": "2026-12-31T09:00:00Z",
-      "episode_url": "https://youtu.be/8TaMHObINzw",
-      "short_url": "https://youtube.com/shorts/U90NOivOLMA",
-      "note": "Scheduled manually in YouTube Studio"
-    },
-    {
-      "episode_dir": "20261229_episode_05_gemini_vs_grok",
-      "local_date": "2027-01-01",
-      "publish_at_utc": "2027-01-01T09:00:00Z",
-      "episode_url": "https://youtu.be/ayDpY2_yAz8",
-      "short_url": "https://youtube.com/shorts/8RZBzF8g2fY"
-    },
-    {
-      "episode_dir": "20261229_episode_06_gemini_vs_grok",
-      "local_date": "2027-01-02",
-      "publish_at_utc": "2027-01-02T09:00:00Z",
-      "episode_url": "https://youtu.be/W075Mu-wfLc",
-      "short_url": "https://youtube.com/shorts/UTzBGkwXUaY"
-    },
-    {
-      "episode_dir": "20261229_episode_07_final_game1",
-      "local_date": "2027-01-03",
-      "publish_at_utc": "2027-01-03T09:00:00Z",
-      "episode_url": "https://youtu.be/iL3boD8bf5U",
-      "short_url": "https://youtube.com/shorts/KRXPzPzOz8c"
-    },
-    {
-      "episode_dir": "20261229_episode_08_final_game2",
-      "local_date": "2027-01-04",
-      "publish_at_utc": "2027-01-04T09:00:00Z",
-      "episode_url": "https://youtu.be/WrCt6LdH4aI",
-      "short_url": "https://youtube.com/shorts/xdRZbeSOvuE"
-    },
-    {
-      "episode_dir": "20261229_episode_09_final_game3",
-      "local_date": "2027-01-05",
-      "publish_at_utc": "2027-01-05T09:00:00Z",
-      "episode_url": "https://youtu.be/4R2hcSBZj3I",
-      "short_url": "https://youtube.com/shorts/awHbHdch3M8"
-    },
-    {
-      "episode_dir": "20261229_episode_10_bronze_game1",
-      "local_date": "2027-01-06",
-      "publish_at_utc": "2027-01-06T09:00:00Z",
-      "episode_url": "https://youtu.be/CH37pro9y7A",
-      "short_url": "https://youtube.com/shorts/jsc87v9SKO0"
-    },
-    {
-      "episode_dir": "20261229_episode_11_bronze_game2",
-      "local_date": "2027-01-07",
-      "publish_at_utc": "2027-01-07T09:00:00Z",
-      "episode_url": "https://youtu.be/euYWfdfGM_s",
-      "short_url": "https://youtube.com/shorts/A72Bal3aSnE"
-    },
-    {
-      "episode_dir": "20261229_episode_12_season_finale",
-      "local_date": "2027-01-08",
-      "publish_at_utc": "2027-01-08T09:00:00Z",
-      "episode_url": "https://youtu.be/63y-okvie8E",
-      "short_url": "https://youtube.com/shorts/xiDYz5PWfBY"
+      "publish_at_utc": "public",
+      "episode_url": "https://youtu.be/jFw-xLhL2_Y",
+      "short_url": "https://youtube.com/shorts/h0CiwcF4osU"
     }
   ]
 }
