@@ -30,7 +30,50 @@ DEFAULT_SCHEDULE = ROOT / "video" / "publish_schedule.json"
 DEFAULT_TZ = "Europe/Dublin"
 DEFAULT_HOUR = 9
 DEFAULT_MINUTE = 0
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES = ["https://www.googleapis.com/auth/youtube"]
+
+
+def ensure_playlist(youtube, title: str, description: str = "", privacy_status: str = "public") -> str:
+    """Return existing playlist ID matching title, or create a new playlist."""
+    resp = youtube.playlists().list(part="snippet", mine=True, maxResults=50).execute()
+    for item in resp.get("items", []):
+        if item["snippet"]["title"].strip().lower() == title.strip().lower():
+            return str(item["id"])
+    created = youtube.playlists().insert(
+        part="snippet,status",
+        body={
+            "snippet": {"title": title, "description": description},
+            "status": {"privacyStatus": privacy_status},
+        },
+    ).execute()
+    return str(created["id"])
+
+
+def add_to_playlist(youtube, playlist_id: str, video_id: str) -> None:
+    """Add video_id to playlist_id if not already present."""
+    resp = youtube.playlistItems().list(part="snippet", playlistId=playlist_id, maxResults=50).execute()
+    for item in resp.get("items", []):
+        if item["snippet"].get("resourceId", {}).get("videoId") == video_id:
+            return
+    youtube.playlistItems().insert(
+        part="snippet",
+        body={
+            "snippet": {
+                "playlistId": playlist_id,
+                "resourceId": {"kind": "youtube#video", "videoId": video_id},
+            }
+        },
+    ).execute()
+
+
+def set_video_privacy(youtube, video_id: str, privacy_status: str = "public") -> None:
+    """Update an existing video's privacyStatus (e.g. unlisted/private -> public)."""
+    current = youtube.videos().list(part="status", id=video_id).execute()
+    items = current.get("items", [])
+    if not items:
+        raise ValueError(f"Video not found: {video_id}")
+    status = {"privacyStatus": privacy_status, "selfDeclaredMadeForKids": False}
+    youtube.videos().update(part="status", body={"id": video_id, "status": status}).execute()
 
 
 def next_schedule_slot(
