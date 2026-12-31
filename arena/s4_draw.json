@@ -1,0 +1,83 @@
+{
+  "season": 4,
+  "seed": 20270109,
+  "format": "8-bot single elimination, 5 recorded evolving rounds (3 compile retries) -> 100-round headless decider",
+  "bucket_order": [
+    "Gemini38Flash",
+    "DeepseekV4Pro",
+    "MistralLarge4",
+    "Glm53",
+    "MinimaxM4",
+    "Qwen37Plus",
+    "Ling31Flash",
+    "Seed21Turbo"
+  ],
+  "quarter_finals": {
+    "QF1": [
+      "Qwen37Plus",
+      "Ling31Flash"
+    ],
+    "QF2": [
+      "MinimaxM4",
+      "Gemini38Flash"
+    ],
+    "QF3": [
+      "Seed21Turbo",
+      "MistralLarge4"
+    ],
+    "QF4": [
+      "Glm53",
+      "DeepseekV4Pro"
+    ]
+  },
+  "models": {
+    "Gemini38Flash": {
+      "name": "Gemini 3.8 Flash",
+      "slug": "google/gemini-3.8-flash",
+      "in": 0.83,
+      "out": 4.12
+    },
+    "DeepseekV4Pro": {
+      "name": "DeepSeek V4-Pro",
+      "slug": "deepseek/deepseek-v4-pro",
+      "in": 1.3,
+      "out": 2.6
+    },
+    "MistralLarge4": {
+      "name": "Mistral Large 4",
+      "slug": "mistralai/mistral-large-4-0",
+      "in": 0.7,
+      "out": 2.1
+    },
+    "Glm53": {
+      "name": "GLM 5.3",
+      "slug": "z-ai/glm-5.3",
+      "in": 0.08,
+      "out": 1.55
+    },
+    "MinimaxM4": {
+      "name": "MiniMax M4",
+      "slug": "minimax/minimax-m4",
+      "in": 0.8,
+      "out": 3.1
+    },
+    "Qwen37Plus": {
+      "name": "Qwen 3.7 Plus",
+      "slug": "qwen/qwen3.7-plus",
+      "in": 0.32,
+      "out": 1.28
+    },
+    "Ling31Flash": {
+      "name": "Ling 3.1 Flash",
+      "slug": "inclusionai/ling-3.1-flash",
+      "in": 0.4,
+      "out": 1.2
+    },
+    "Seed21Turbo": {
+      "name": "Seed 2.1 Turbo",
+      "slug": "bytedance-seed/seed-2-1-turbo",
+      "in": 0.5,
+      "out": 2.5
+    }
+  }
+}

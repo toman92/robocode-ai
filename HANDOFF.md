@@ -10,7 +10,22 @@ Operational state for resuming work cleanly in any fresh Antigravity (`agy`) ses
 - **Season 3 (10 eps, COMPLETE — ALL `public` or scheduled `2027-01-01` → `2027-01-08 09:00 Europe/Dublin`):** `https://www.youtube.com/playlist?list=PLX9RqpENqIbU`
   - All 10 episodes & Shorts rebuilt/verified spoiler-free; all 10 bot folders pushed under `published_bots/season_03/`.
   - Next `--auto-schedule` slot in `video/publish_schedule.json`: **`2027-01-09 09:00 Europe/Dublin`**.
-- **Season 4 (Planning):** 8-bot single-elimination bracket (`5` recorded evolving rounds w/ historical stats → `100`-round headless decider). Awaiting Sean's final confirmation on roster & format before verifying OpenRouter slugs and building.
+- **Season 4 (In Progress — `RBC-43`):** 8-bot single-elimination bracket (`4 QFs + 2 SFs + Bronze + Final` = **8 eps**). **5 recorded evolving rounds** (cumulative stats + previous `.java` passed between rounds, **3 compile retries** w/ auto-rollback) → **100-round headless decider**. Full spec & live OpenRouter roster below.
+
+## Season 4 Roster (Verified Live OpenRouter Slugs & Pricing)
+
+| Bot Class | Model Name | OpenRouter Slug | Live Rate (`in/out` per 1M) |
+| :--- | :--- | :--- | :---: |
+| `Gemini38Flash` | Gemini 3.8 Flash | `google/gemini-3.8-flash` | `$0.83 / $4.12` |
+| `DeepseekV4Pro` | DeepSeek V4-Pro | `deepseek/deepseek-v4-pro` | `$1.30 / $2.60` |
+| `MistralLarge4` | Mistral Large 4 | `mistralai/mistral-large-4-0` | `$0.70 / $2.10` |
+| `Glm53` | GLM 5.3 | `z-ai/glm-5.3` | `$0.08 / $1.55` |
+| `MinimaxM4` | MiniMax M4 | `minimax/minimax-m4` | `$0.80 / $3.10` |
+| `Qwen37Plus` | Qwen 3.7 Plus | `qwen/qwen3.7-plus` | `$0.32 / $1.28` |
+| `Ling31Flash` | Ling 3.1 Flash | `inclusionai/ling-3.1-flash` | `$0.40 / $1.20` |
+| `Seed21Turbo` | Seed 2.1 Turbo | `bytedance-seed/seed-2-1-turbo` | `$0.50 / $2.50` |
+
+*Season 5 reserve list (do not overlap): `claude-sonnet-5.6`, `gpt-6.2-sol`, `gemini-4-hydrogen`, `kimi-k3.1-pro`, `qwen3.7-max`, `muse-spark-1.3`, `gpt-6.1-terra`, `gemini-helium`.*
 
 ## Channel & Playlists (`Robocode AI` / `@Robocode-AI`)
 
