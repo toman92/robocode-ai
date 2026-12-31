@@ -166,6 +166,38 @@ def _write_pcm_wav(pcm_bytes: bytes, out_path: Path, sample_rate: int = 24000) -
         wf.writeframes(pcm_bytes)
 
 
+_EXHAUSTED_TTS_SLOTS: set[tuple[int, str]] = set()
+
+
+def _gemini_tts_keys() -> list[str]:
+    """Collect configured Gemini API keys (never logged or printed)."""
+    keys: list[str] = []
+    single = os.environ.get("GEMINI_API_KEY", "").strip()
+    if single:
+        keys.append(single)
+    for idx in range(2, 10):
+        val = os.environ.get(f"GEMINI_API_KEY_{idx}", "").strip()
+        if val and val not in keys:
+            keys.append(val)
+    extra = os.environ.get("GEMINI_API_KEYS", "")
+    for part in extra.split(","):
+        val = part.strip()
+        if val and val not in keys:
+            keys.append(val)
+    if not keys:
+        raise KeyError("GEMINI_API_KEY")
+    return keys
+
+
+def _gemini_tts_models() -> list[str]:
+    primary = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts").strip()
+    models = [primary]
+    for fallback in ("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"):
+        if fallback not in models:
+            models.append(fallback)
+    return models
+
+
 def synthesize_tts(
     provider: str,
     lines: list[dict[str, str]],
@@ -175,9 +207,8 @@ def synthesize_tts(
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     if provider == "gemini":
-        api_key = os.environ["GEMINI_API_KEY"]
-        model = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        keys = _gemini_tts_keys()
+        models = _gemini_tts_models()
         if single_voice:
             spoken = " ".join(line["text"] for line in lines)
             prompt = (
@@ -210,12 +241,31 @@ def synthesize_tts(
                 "speechConfig": speech_config,
             },
         }
-        r = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=120)
-        r.raise_for_status()
-        b64 = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
-        pcm = base64.b64decode(b64)
-        _write_pcm_wav(pcm, out_path, sample_rate=24000)
-        return
+        last_err: Exception | None = None
+        for model in models:
+            for key_idx, api_key in enumerate(keys, start=1):
+                slot = (key_idx, model)
+                if slot in _EXHAUSTED_TTS_SLOTS:
+                    continue
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                r = requests.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=120)
+                if r.status_code == 429:
+                    body = r.text
+                    if "PerDay" in body or "per day" in body.lower():
+                        _EXHAUSTED_TTS_SLOTS.add(slot)
+                        print(f"  [TTS] key#{key_idx} {model} daily cap reached — rotating", flush=True)
+                    else:
+                        print(f"  [TTS] key#{key_idx} {model} rate-limited (429) — rotating", flush=True)
+                    last_err = requests.HTTPError(f"429 on key#{key_idx} {model}", response=r)
+                    continue
+                r.raise_for_status()
+                b64 = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
+                pcm = base64.b64decode(b64)
+                _write_pcm_wav(pcm, out_path, sample_rate=24000)
+                return
+        if last_err:
+            raise last_err
+        raise RuntimeError("All Gemini TTS key/model slots are exhausted for today")
 
     if provider == "openai":
         from openai import OpenAI
