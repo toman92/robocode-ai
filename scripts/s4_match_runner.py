@@ -59,7 +59,23 @@ def openrouter_call(
     data = r.json()
     raw = data["choices"][0]["message"].get("content") or ""
     if not raw.strip():
-        raise RuntimeError(f"Empty content from {model_id}")
+        # Some reasoning-mandatory models silently return empty content instead of 400
+        payload["reasoning"] = {"effort": "minimal"}
+        payload["max_tokens"] = max(max_tokens, 16384)
+        r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=180)
+        r.raise_for_status()
+        data = r.json()
+        raw = data["choices"][0]["message"].get("content") or ""
+    if not raw.strip():
+        # Final fallback: drop reasoning override entirely
+        payload.pop("reasoning", None)
+        payload["max_tokens"] = 16384
+        r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=180)
+        r.raise_for_status()
+        data = r.json()
+        raw = data["choices"][0]["message"].get("content") or ""
+    if not raw.strip():
+        raise RuntimeError(f"Empty content from {model_id} (finish_reason={data['choices'][0].get('finish_reason')})")
 
     usage = data.get("usage", {})
     pt = int(usage.get("prompt_tokens", 0) or 0)
