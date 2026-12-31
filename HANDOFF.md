@@ -36,8 +36,8 @@ Draw (`arena/s3_draw.json`): SF1 = `Glm54` vs `GPTLuna`; SF2 = `Gemini4Hydrogen`
 | Ep | Matchup | Result | Exact OpenRouter Spend | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | `Glm54` vs `GPTLuna` (SF1 G1) | GLM `617–545` (`3–2R`, streak broken) | GLM `$0.00611` (`1,704`) · Luna `$0.00079` (`1,772`) | LIVE `public` — `youtu.be/jFw-xLhL2_Y` · Short `h0CiwcF4osU` |
-| **2** | `Glm54` vs `GPTLuna` (SF1 G2) | Luna `661–536` (`3–2R`, ties `1–1`) | GLM `$0.00992` (`3,662`) · Luna `$0.00110` (`3,559`) | Scheduled `2026-12-31 09:00` — `youtu.be/zFig8lurvkA` · Short `m8_0AO_Pd0s` |
-| **3** | `Glm54` vs `GPTLuna` (SF1 G3) | Luna `654–52` (`5–0R`, wins `2–1`) | GLM `$0.01783` (`4,509`) · Luna `$0.00119` (`3,888`) | Scheduled `2027-01-01 09:00` — `youtu.be/v9wDP5tS3T8` · Short `mlxz0mU-f6c` |
+| **2** | `Glm54` vs `GPTLuna` (SF1 G2) | Luna `661–536` (`3–2R`, ties `1–1`) | GLM `$0.00992` (`3,662`) · Luna `$0.00110` (`3,559`) | LIVE `public` — `youtu.be/Rvjc_7yrrZs` · Short `c0INaOi-sGQ` |
+| **3** | `Glm54` vs `GPTLuna` (SF1 G3) | Luna `654–52` (`5–0R`, wins `2–1`) | GLM `$0.01783` (`4,509`) · Luna `$0.00119` (`3,888`) | Scheduled `2027-01-01 09:00` — `youtu.be/GUBYLCO_pu0` · Short `4THrE9wKEAE` |
 | **4** | `Gemini4Hydrogen` vs `ClaudeSonnet56` (SF2 G1) | Sonnet `700–50` (`5–0R`) | Hydro `$0.02490` (`3,575`) · Sonnet `$0.07367` (`7,745`) | 5 `.wav` clips cached; hit TTS `429` on `r2_start.wav` |
 | **5** | `Gemini4Hydrogen` vs `ClaudeSonnet56` (SF2 G2) | Sonnet `739–88` (`5–0R`, wins `2–0`) | Hydro `$0.04035` (`7,506`) · Sonnet `$0.07198` (`11,368`) | Recorded; needs config + assemble |
 | **6** | `GPTLuna` vs `ClaudeSonnet56` (Final G1) | Sonnet `707–121` (`5–0R`) | Luna `$0.00116` (`3,957`) · Sonnet `$0.08760` (`13,014`) | Recorded; needs config + assemble |
@@ -48,6 +48,7 @@ Draw (`arena/s3_draw.json`): SF1 = `Glm54` vs `GPTLuna`; SF2 = `Gemini4Hydrogen`
 
 ## Key Production Conventions
 
+- **Spoiler-free pre-match stats (MANDATORY):** NEVER commit end-of-season standings to `arena/season_records.json` before assembling that season's videos. Always pass exact per-episode pre-match `"stats"` snapshots in `s3_ep*_config.json` / Short configs so debut bots show `DEBUT / NEW CHALLENGER` and returning bots show only results completed *prior* to that episode. Visually verify `thumbnail_16x9.png` before uploading.
 - **Voice & tone:** Single natural third-person **`Orus`** narrator (no first-person "I", plain English / no coding jargon).
 - **Video crop & encode:** Tight **`800×598`** battlefield-only crop (strips Swing menu bar, sidebar & speed slider); `detect_splash_end()` removes the `5.7s–6.45s` white Robocode splash; `-pix_fmt yuv420p -profile:v high -level 4.2 -crf 15`.
 - **Shorts (`9:16`):** Edge-to-edge `1080×808` arena at `(0, 556)`, `3.0s` `assets/intro_bumper.mp4` audio opener, highlights-only (top 2 rounds), strictly under 60s.
