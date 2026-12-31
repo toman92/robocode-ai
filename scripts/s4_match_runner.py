@@ -67,9 +67,15 @@ def openrouter_call(
         data = r.json()
         raw = data["choices"][0]["message"].get("content") or ""
     if not raw.strip():
-        # Final fallback: drop reasoning override and bump max_tokens for long-thinking models
-        payload.pop("reasoning", None)
+        # Final fallback: force minimal reasoning with conciseness nudge so reasoning-heavy models return code
+        payload["reasoning"] = {"effort": "minimal"}
         payload["max_tokens"] = 32768
+        payload["messages"] = [
+            {
+                "role": "user",
+                "content": prompt + "\n\nKeep your answer concise and under 400 lines of Java. Do not overthink — output the complete Java code block immediately.",
+            }
+        ]
         r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=240)
         r.raise_for_status()
         data = r.json()
@@ -353,7 +359,11 @@ def main() -> None:
             for attempt in range(1, MAX_COMPILE_ATTEMPTS + 1):
                 attempts = attempt
                 prompt = build_prompt(bot, opp, r, history, prev_attempt, compile_err)
-                raw, u = openrouter_call(m_info["slug"], prompt, m_info["in"], m_info["out"])
+                try:
+                    raw, u = openrouter_call(m_info["slug"], prompt, m_info["in"], m_info["out"])
+                except RuntimeError as e:
+                    print(f"  ⚠️ {bot} R{r} generation error attempt {attempt}/{MAX_COMPILE_ATTEMPTS}: {e}", flush=True)
+                    continue
                 cleaned = orch.clean_code(raw)
                 assembled = orch.assemble_code(bot, cleaned)
                 prev_attempt = assembled
