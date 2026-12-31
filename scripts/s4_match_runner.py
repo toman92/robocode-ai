@@ -67,10 +67,10 @@ def openrouter_call(
         data = r.json()
         raw = data["choices"][0]["message"].get("content") or ""
     if not raw.strip():
-        # Final fallback: drop reasoning override entirely
+        # Final fallback: drop reasoning override and bump max_tokens for long-thinking models
         payload.pop("reasoning", None)
-        payload["max_tokens"] = 16384
-        r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=180)
+        payload["max_tokens"] = 32768
+        r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=240)
         r.raise_for_status()
         data = r.json()
         raw = data["choices"][0]["message"].get("content") or ""
@@ -294,6 +294,7 @@ def main() -> None:
     ap.add_argument("--left", required=True)
     ap.add_argument("--right", required=True)
     ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--resume", action="store_true", help="Resume from saved evolution_log.json / token_usage.json")
     args = ap.parse_args()
 
     draw = json.loads(DRAW_PATH.read_text(encoding="utf-8"))
@@ -320,8 +321,21 @@ def main() -> None:
         for b in (left, right)
     }
     evo_log: list[dict] = []
+    start_round = 1
+    if args.resume and (arena / "evolution_log.json").exists():
+        evo_log = json.loads((arena / "evolution_log.json").read_text(encoding="utf-8"))
+        if (arena / "token_usage.json").exists():
+            token_usage = json.loads((arena / "token_usage.json").read_text(encoding="utf-8"))
+        for entry in evo_log:
+            history.append({"round": entry["round"], "scores": entry["scores"]})
+            for b in (left, right):
+                java_p = arena / f"round_{entry['round']}" / f"{b}.java"
+                if java_p.exists():
+                    last_good_code[b] = java_p.read_text(encoding="utf-8")
+        start_round = len(evo_log) + 1
+        print(f"Resuming S4 Ep {args.ep} from Round {start_round} ({len(evo_log)} round(s) loaded)", flush=True)
 
-    for r in range(1, NUM_EVOLVE_ROUNDS + 1):
+    for r in range(start_round, NUM_EVOLVE_ROUNDS + 1):
         print(f"\n=== S4 EP {args.ep} — ROUND {r}/{NUM_EVOLVE_ROUNDS} ===", flush=True)
         r_dir = arena / f"round_{r}"
         r_dir.mkdir(parents=True, exist_ok=True)
