@@ -1,0 +1,227 @@
+[
+  {
+    "round": 1,
+    "bots": {
+      "Qwen37Plus": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 1800,
+        "cost_usd": 0.002536
+      },
+      "Ling31Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 3983,
+        "cost_usd": 0.00454
+      }
+    },
+    "scores": {
+      "Ling31Flash": {
+        "total": 179,
+        "pct": "86%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 99,
+        "bdmg_bonus": 20,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "Qwen37Plus": {
+        "total": 28,
+        "pct": "14%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 28,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  },
+  {
+    "round": 2,
+    "bots": {
+      "Qwen37Plus": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 3962,
+        "cost_usd": 0.004064
+      },
+      "Ling31Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 8498,
+        "cost_usd": 0.006931
+      }
+    },
+    "scores": {
+      "Ling31Flash": {
+        "total": 174,
+        "pct": "96%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 95,
+        "bdmg_bonus": 19,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "Qwen37Plus": {
+        "total": 7,
+        "pct": "4%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 7,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  },
+  {
+    "round": 3,
+    "bots": {
+      "Qwen37Plus": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 5105,
+        "cost_usd": 0.005162
+      },
+      "Ling31Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 9568,
+        "cost_usd": 0.007698
+      }
+    },
+    "scores": {
+      "Ling31Flash": {
+        "total": 148,
+        "pct": "100%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 73,
+        "bdmg_bonus": 15,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "Qwen37Plus": {
+        "total": 0,
+        "pct": "0%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 0,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  },
+  {
+    "round": 4,
+    "bots": {
+      "Qwen37Plus": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 5822,
+        "cost_usd": 0.005601
+      },
+      "Ling31Flash": {
+        "attempts": 2,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 23040,
+        "cost_usd": 0.018256
+      }
+    },
+    "scores": {
+      "Ling31Flash": {
+        "total": 175,
+        "pct": "90%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 96,
+        "bdmg_bonus": 19,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "Qwen37Plus": {
+        "total": 20,
+        "pct": "10%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 20,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  },
+  {
+    "round": 5,
+    "bots": {
+      "Qwen37Plus": {
+        "attempts": 2,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 12441,
+        "cost_usd": 0.009636
+      },
+      "Ling31Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 11402,
+        "cost_usd": 0.009115
+      }
+    },
+    "scores": {
+      "Ling31Flash": {
+        "total": 191,
+        "pct": "85%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 103,
+        "bdmg_bonus": 21,
+        "rdmg": 6,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "Qwen37Plus": {
+        "total": 33,
+        "pct": "15%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 32,
+        "bdmg_bonus": 0,
+        "rdmg": 1,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  }
+]

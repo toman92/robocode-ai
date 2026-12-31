@@ -1,0 +1,36 @@
+{
+  "num_rounds": 100,
+  "winner": "MinimaxM4",
+  "loser": "Gemini38Flash",
+  "results": {
+    "MinimaxM4": {
+      "total": 12892,
+      "pct": "55%",
+      "surv": 2900,
+      "surv_bonus": 580,
+      "bdmg": 8158,
+      "bdmg_bonus": 1135,
+      "rdmg": 119,
+      "ram_bonus": 0,
+      "won": 59,
+      "seconds": 41
+    },
+    "Gemini38Flash": {
+      "total": 10652,
+      "pct": "45%",
+      "surv": 2050,
+      "surv_bonus": 410,
+      "bdmg": 7394,
+      "bdmg_bonus": 796,
+      "rdmg": 2,
+      "ram_bonus": 0,
+      "won": 42,
+      "seconds": 58
+    }
+  },
+  "evolve_5_round_wins": {
+    "MinimaxM4": 3,
+    "Gemini38Flash": 2
+  },
+  "comeback": false
+}

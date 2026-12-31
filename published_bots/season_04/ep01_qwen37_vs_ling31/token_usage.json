@@ -1,0 +1,96 @@
+{
+  "Qwen37Plus": {
+    "model": "qwen/qwen3.7-plus",
+    "price_in_per_m": 0.32,
+    "price_out_per_m": 1.28,
+    "prompt_tokens": 14334,
+    "completion_tokens": 14796,
+    "reasoning_tokens": 0,
+    "total_tokens": 29130,
+    "cost_usd": 0.026999,
+    "rounds": [
+      {
+        "round": 1,
+        "attempts": 1,
+        "tokens": 1800,
+        "cost_usd": 0.002536,
+        "rolled_back": false
+      },
+      {
+        "round": 2,
+        "attempts": 1,
+        "tokens": 3962,
+        "cost_usd": 0.004064,
+        "rolled_back": false
+      },
+      {
+        "round": 3,
+        "attempts": 1,
+        "tokens": 5105,
+        "cost_usd": 0.005162,
+        "rolled_back": false
+      },
+      {
+        "round": 4,
+        "attempts": 1,
+        "tokens": 5822,
+        "cost_usd": 0.005601,
+        "rolled_back": false
+      },
+      {
+        "round": 5,
+        "attempts": 2,
+        "tokens": 12441,
+        "cost_usd": 0.009636,
+        "rolled_back": false
+      }
+    ]
+  },
+  "Ling31Flash": {
+    "model": "inclusionai/ling-3.1-flash",
+    "price_in_per_m": 0.4,
+    "price_out_per_m": 1.2,
+    "prompt_tokens": 26407,
+    "completion_tokens": 30084,
+    "reasoning_tokens": 0,
+    "total_tokens": 56491,
+    "cost_usd": 0.04654,
+    "rounds": [
+      {
+        "round": 1,
+        "attempts": 1,
+        "tokens": 3983,
+        "cost_usd": 0.00454,
+        "rolled_back": false
+      },
+      {
+        "round": 2,
+        "attempts": 1,
+        "tokens": 8498,
+        "cost_usd": 0.006931,
+        "rolled_back": false
+      },
+      {
+        "round": 3,
+        "attempts": 1,
+        "tokens": 9568,
+        "cost_usd": 0.007698,
+        "rolled_back": false
+      },
+      {
+        "round": 4,
+        "attempts": 2,
+        "tokens": 23040,
+        "cost_usd": 0.018256,
+        "rolled_back": false
+      },
+      {
+        "round": 5,
+        "attempts": 1,
+        "tokens": 11402,
+        "cost_usd": 0.009115,
+        "rolled_back": false
+      }
+    ]
+  }
+}

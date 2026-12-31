@@ -10,7 +10,10 @@ Operational state for resuming work cleanly in any fresh Antigravity (`agy`) ses
 - **Season 3 (10 eps, COMPLETE — ALL `public` or scheduled `2027-01-01` → `2027-01-08 09:00 Europe/Dublin`):** `https://www.youtube.com/playlist?list=PLX9RqpENqIbU`
   - All 10 episodes & Shorts rebuilt/verified spoiler-free; all 10 bot folders pushed under `published_bots/season_03/`.
   - Next `--auto-schedule` slot in `video/publish_schedule.json`: **`2027-01-09 09:00 Europe/Dublin`**.
-- **Season 4 (In Progress — `RBC-43`):** 8-bot single-elimination bracket (`4 QFs + 2 SFs + Bronze + Final` = **8 eps**). **5 recorded evolving rounds** (cumulative stats + previous `.java` passed between rounds, **3 compile retries** w/ auto-rollback) → **100-round headless decider**. Full spec & live OpenRouter roster below.
+- **Season 4 (In Progress — `RBC-43`, Playlist `PLBalEftm4Q3I`):** 8-bot single-elimination bracket (`4 QFs + 2 SFs + Bronze + Final` = **8 eps**). **5 recorded evolving rounds** (cumulative stats + previous `.java` passed between rounds, **3 compile retries** w/ auto-rollback) → **100-round headless decider**.
+  - Ep 1 (`QF1`, `2027-01-09 09:00`): `Ling31Flash` def. `Qwen37Plus` `91W–9W` (`youtu.be/vj34ZFDqncE` · Short `OkAhEczM2fs`)
+  - Ep 2 (`QF2`, `2027-01-10 09:00`): `MinimaxM4` def. `Gemini38Flash` `59W–42W` (`youtu.be/EXegGmDfrLI` · Short `e4GrcAX5V8s`)
+  - Next `--auto-schedule` slot: **`2027-01-11 09:00 Europe/Dublin`**.
 
 ## Season 4 Roster (Verified Live OpenRouter Slugs & Pricing)
 

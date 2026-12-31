@@ -1,0 +1,96 @@
+{
+  "MinimaxM4": {
+    "model": "minimax/minimax-m4",
+    "price_in_per_m": 0.8,
+    "price_out_per_m": 3.1,
+    "prompt_tokens": 20722,
+    "completion_tokens": 37802,
+    "reasoning_tokens": 14153,
+    "total_tokens": 58524,
+    "cost_usd": 0.132612,
+    "rounds": [
+      {
+        "round": 1,
+        "attempts": 2,
+        "tokens": 11100,
+        "cost_usd": 0.026979,
+        "rolled_back": false
+      },
+      {
+        "round": 2,
+        "attempts": 1,
+        "tokens": 9617,
+        "cost_usd": 0.023712,
+        "rolled_back": false
+      },
+      {
+        "round": 3,
+        "attempts": 1,
+        "tokens": 11172,
+        "cost_usd": 0.025892,
+        "rolled_back": false
+      },
+      {
+        "round": 4,
+        "attempts": 1,
+        "tokens": 12527,
+        "cost_usd": 0.026806,
+        "rolled_back": false
+      },
+      {
+        "round": 5,
+        "attempts": 1,
+        "tokens": 14108,
+        "cost_usd": 0.029223,
+        "rolled_back": false
+      }
+    ]
+  },
+  "Gemini38Flash": {
+    "model": "google/gemini-3.8-flash",
+    "price_in_per_m": 0.83,
+    "price_out_per_m": 4.12,
+    "prompt_tokens": 14220,
+    "completion_tokens": 20026,
+    "reasoning_tokens": 0,
+    "total_tokens": 34246,
+    "cost_usd": 0.085762,
+    "rounds": [
+      {
+        "round": 1,
+        "attempts": 1,
+        "tokens": 2180,
+        "cost_usd": 0.007359,
+        "rolled_back": false
+      },
+      {
+        "round": 2,
+        "attempts": 1,
+        "tokens": 4993,
+        "cost_usd": 0.011893,
+        "rolled_back": false
+      },
+      {
+        "round": 3,
+        "attempts": 1,
+        "tokens": 6318,
+        "cost_usd": 0.015679,
+        "rolled_back": false
+      },
+      {
+        "round": 4,
+        "attempts": 1,
+        "tokens": 8815,
+        "cost_usd": 0.02192,
+        "rolled_back": false
+      },
+      {
+        "round": 5,
+        "attempts": 1,
+        "tokens": 11940,
+        "cost_usd": 0.028911,
+        "rolled_back": false
+      }
+    ]
+  }
+}

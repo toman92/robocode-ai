@@ -1,0 +1,36 @@
+{
+  "num_rounds": 100,
+  "winner": "Ling31Flash",
+  "loser": "Qwen37Plus",
+  "results": {
+    "Ling31Flash": {
+      "total": 18833,
+      "pct": "75%",
+      "surv": 4550,
+      "surv_bonus": 910,
+      "bdmg": 10606,
+      "bdmg_bonus": 1778,
+      "rdmg": 642,
+      "ram_bonus": 348,
+      "won": 91,
+      "seconds": 9
+    },
+    "Qwen37Plus": {
+      "total": 6316,
+      "pct": "25%",
+      "surv": 450,
+      "surv_bonus": 90,
+      "bdmg": 5467,
+      "bdmg_bonus": 175,
+      "rdmg": 103,
+      "ram_bonus": 31,
+      "won": 9,
+      "seconds": 91
+    }
+  },
+  "evolve_5_round_wins": {
+    "Qwen37Plus": 0,
+    "Ling31Flash": 5
+  },
+  "comeback": false
+}

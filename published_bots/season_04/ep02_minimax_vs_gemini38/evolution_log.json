@@ -1,0 +1,227 @@
+[
+  {
+    "round": 1,
+    "bots": {
+      "MinimaxM4": {
+        "attempts": 2,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 11100,
+        "cost_usd": 0.026979
+      },
+      "Gemini38Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 2180,
+        "cost_usd": 0.007359
+      }
+    },
+    "scores": {
+      "MinimaxM4": {
+        "total": 163,
+        "pct": "91%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 86,
+        "bdmg_bonus": 17,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "Gemini38Flash": {
+        "total": 16,
+        "pct": "9%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 16,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  },
+  {
+    "round": 2,
+    "bots": {
+      "MinimaxM4": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 9617,
+        "cost_usd": 0.023712
+      },
+      "Gemini38Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 4993,
+        "cost_usd": 0.011893
+      }
+    },
+    "scores": {
+      "MinimaxM4": {
+        "total": 160,
+        "pct": "80%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 83,
+        "bdmg_bonus": 17,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "Gemini38Flash": {
+        "total": 41,
+        "pct": "20%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 41,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  },
+  {
+    "round": 3,
+    "bots": {
+      "MinimaxM4": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 11172,
+        "cost_usd": 0.025892
+      },
+      "Gemini38Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 6318,
+        "cost_usd": 0.015679
+      }
+    },
+    "scores": {
+      "Gemini38Flash": {
+        "total": 155,
+        "pct": "100%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 79,
+        "bdmg_bonus": 16,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "MinimaxM4": {
+        "total": 0,
+        "pct": "0%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 0,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  },
+  {
+    "round": 4,
+    "bots": {
+      "MinimaxM4": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 12527,
+        "cost_usd": 0.026806
+      },
+      "Gemini38Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 8815,
+        "cost_usd": 0.02192
+      }
+    },
+    "scores": {
+      "Gemini38Flash": {
+        "total": 177,
+        "pct": "88%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 98,
+        "bdmg_bonus": 20,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "MinimaxM4": {
+        "total": 25,
+        "pct": "12%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 25,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  },
+  {
+    "round": 5,
+    "bots": {
+      "MinimaxM4": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 14108,
+        "cost_usd": 0.029223
+      },
+      "Gemini38Flash": {
+        "attempts": 1,
+        "compiled": true,
+        "rolled_back": false,
+        "tokens": 11940,
+        "cost_usd": 0.028911
+      }
+    },
+    "scores": {
+      "MinimaxM4": {
+        "total": 169,
+        "pct": "71%",
+        "surv": 50,
+        "surv_bonus": 10,
+        "bdmg": 91,
+        "bdmg_bonus": 18,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 1,
+        "seconds": 0
+      },
+      "Gemini38Flash": {
+        "total": 70,
+        "pct": "29%",
+        "surv": 0,
+        "surv_bonus": 0,
+        "bdmg": 70,
+        "bdmg_bonus": 0,
+        "rdmg": 0,
+        "ram_bonus": 0,
+        "won": 0,
+        "seconds": 1
+      }
+    }
+  }
+]
