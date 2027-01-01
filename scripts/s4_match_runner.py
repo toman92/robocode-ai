@@ -36,7 +36,7 @@ def openrouter_call(
     prompt: str,
     price_in: float,
     price_out: float,
-    max_tokens: int = 8192,
+    max_tokens: int = 16384,
 ) -> tuple[str, dict]:
     api_key = os.environ["OPENROUTER_API_KEY"]
     payload = {
@@ -344,7 +344,7 @@ def main() -> None:
         print(f"Resuming S4 Ep {args.ep} from Round {start_round} ({len(evo_log)} round(s) loaded)", flush=True)
 
     for r in range(start_round, NUM_EVOLVE_ROUNDS + 1):
-        print(f"\n=== S4 EP {args.ep} — ROUND {r}/{NUM_EVOLVE_ROUNDS} ===", flush=True)
+        print(f"\n=== S{args.season} EP {args.ep} — ROUND {r}/{NUM_EVOLVE_ROUNDS} ===", flush=True)
         r_dir = arena / f"round_{r}"
         r_dir.mkdir(parents=True, exist_ok=True)
         round_meta = {"round": r, "bots": {}}
@@ -411,7 +411,7 @@ def main() -> None:
         (arena / "token_usage.json").write_text(json.dumps(token_usage, indent=2) + "\n", encoding="utf-8")
         print(f"  📊 R{r} result: {left}={scores[left]['total']} ({scores[left]['won']}W) vs {right}={scores[right]['total']} ({scores[right]['won']}W)", flush=True)
 
-    print(f"\n=== S4 EP {args.ep} — {DECIDER_ROUNDS}-ROUND HEADLESS DECIDER ===", flush=True)
+    print(f"\n=== S{args.season} EP {args.ep} — {DECIDER_ROUNDS}-ROUND HEADLESS DECIDER ===", flush=True)
     decider = run_headless_decider(arena, left, right, DECIDER_ROUNDS)
     evolve_wins = {b: sum(1 for h in history if h["scores"][b]["won"]) for b in (left, right)}
     decider["evolve_5_round_wins"] = evolve_wins
