@@ -224,10 +224,18 @@ def main() -> None:
         crop = ae.auto_crop_box(raw_vid, sample_sec=7.0)
         trim_s = ae.detect_splash_end(raw_vid, crop)
         raw_dur = max(1.0, av.probe_duration(raw_vid) - trim_s)
+        max_dur = cfg.get("round_max_dur", {}).get(str(r))
+        if max_dur is not None:
+            raw_dur = min(raw_dur, float(max_dur))
+            print(f"  [TRIM/DUD] Round {r} capped at {raw_dur:.2f}s (fast-forward roast cut)", flush=True)
         r_vid_mp4 = work / f"r{r}_1_battle.mp4"
-        early_off = 0.6
-        mid_off = max(early_off + av.probe_duration(wavs[f"r{r}_early"]) + 0.8, raw_dur * 0.45)
-        seg_dur = ae.build_round_segment(raw_vid, backdrop_png, r_vid_mp4, crop, wavs[f"r{r}_early"], wavs[f"r{r}_mid"], early_off, mid_off, trim_start=trim_s)
+        early_off = 0.45
+        mid_off = max(early_off + av.probe_duration(wavs[f"r{r}_early"]) + 0.55, raw_dur * 0.45)
+        if max_dur is not None:
+            # Cap playback cleanly while giving the roast commentary room to finish
+            seg_dur = ae.build_round_segment(raw_vid, backdrop_png, r_vid_mp4, crop, wavs[f"r{r}_early"], wavs[f"r{r}_mid"], early_off, mid_off, trim_start=trim_s, max_video_dur=float(max_dur))
+        else:
+            seg_dur = ae.build_round_segment(raw_vid, backdrop_png, r_vid_mp4, crop, wavs[f"r{r}_early"], wavs[f"r{r}_mid"], early_off, mid_off, trim_start=trim_s)
         print(f"  Round {r}: trim={trim_s:.2f}s dur={seg_dur:.2f}s crop={crop}", flush=True)
         segments.extend([r_start_mp4, r_vid_mp4])
 
