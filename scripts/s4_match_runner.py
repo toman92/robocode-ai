@@ -192,9 +192,10 @@ def parse_results_csv(csv_path: Path) -> dict[str, dict]:
     for line in lines[2:]:
         parts = line.split("\t")
         name = parts[0].split()[1].replace("aibots.", "")
+        score_parts = parts[1].split()
         out[name] = {
-            "total": int(parts[1].split()[0]),
-            "pct": parts[1].split()[1].strip("()"),
+            "total": int(score_parts[0]),
+            "pct": score_parts[1].strip("()") if len(score_parts) > 1 else "0%",
             "surv": int(parts[2].strip()),
             "surv_bonus": int(parts[3].strip()),
             "bdmg": int(parts[4].strip()),
