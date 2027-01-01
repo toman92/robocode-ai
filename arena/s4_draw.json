@@ -47,7 +47,14 @@
       "name": "Mistral Large 4",
       "slug": "mistralai/mistral-large-4-0",
       "in": 0.7,
-      "out": 2.1
+      "out": 2.1,
+      "note": "Replaced in QF3+ by Nemotron3Ultra after low-engagement duds"
+    },
+    "Nemotron3Ultra": {
+      "name": "NVIDIA Nemotron 3 Ultra 550B",
+      "slug": "nvidia/nemotron-3-ultra-550b-a55b",
+      "in": 0.3,
+      "out": 1.2
     },
     "Glm53": {
       "name": "GLM 5.3",

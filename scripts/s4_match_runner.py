@@ -137,6 +137,7 @@ def build_prompt(
     history: list[dict],
     prev_code: str | None,
     compile_error: str | None,
+    dud_warning: str | None = None,
 ) -> str:
     header = (
         f"You are writing a competitive 1v1 Java Robocode AdvancedRobot named `{bot_name}` in `package aibots;` "
@@ -148,6 +149,7 @@ def build_prompt(
         "- Do NOT reference `BulletHitRobotEvent` (it does not exist in Robocode — valid events are "
         "`ScannedRobotEvent`, `HitByBulletEvent`, `HitRobotEvent`, `HitWallEvent`, `BulletHitEvent`, `BulletMissedEvent`, `RobotDeathEvent`, `WinEvent`).\n"
         "- Any helper methods called from static contexts must be `static`.\n"
+        "- Stay active every turn: sweep/lock radar reliably (`setTurnRadarRightRadians`), turn gun toward target, fire bullets regularly, and avoid hugging walls.\n"
         "- Output ONLY complete compilable Java code inside a single ```java fenced block.\n\n"
     )
     if compile_error:
@@ -158,8 +160,10 @@ def build_prompt(
             + "Fix ALL compiler errors while keeping your combat strategy intact. Return complete compilable Java."
         )
     if round_num == 1 or not prev_code:
+        warn_block = f"\nIMPORTANT FIX FROM PREVIOUS DUD ATTEMPT:\n{dud_warning}\n" if dud_warning else ""
         return (
             header
+            + warn_block
             + "This is Round 1 of 5. Write a strong, active, competitive 1v1 duel bot "
             "(reliable radar lock, smart movement/dodging, wall avoidance, predictive aiming, smart firepower management)."
         )
@@ -168,22 +172,43 @@ def build_prompt(
         me = h["scores"][bot_name]
         op = h["scores"][opponent_name]
         winner = "WIN" if me["won"] else "LOSS"
+        dud_tag = " [LOW ENGAGEMENT]" if me["bdmg"] == 0 else ""
         hist_lines.append(
-            f"- Round {h['round']}: {winner} | You: {me['total']} pts (surv {me['surv']}, bullet dmg {me['bdmg']}, ram {me['rdmg']}) "
+            f"- Round {h['round']}: {winner}{dud_tag} | You: {me['total']} pts (surv {me['surv']}, bullet dmg {me['bdmg']}, ram {me['rdmg']}) "
             f"vs {opponent_name}: {op['total']} pts (surv {op['surv']}, bullet dmg {op['bdmg']}, ram {op['rdmg']})"
         )
     wins = sum(1 for h in history if h["scores"][bot_name]["won"])
     losses = len(history) - wins
+    warn_block = f"\nENGAGEMENT WARNING:\n{dud_warning}\n" if dud_warning else ""
     return (
         header
         + f"This is Round {round_num} of 5. Your cumulative record so far is {wins}W–{losses}L:\n"
         + "\n".join(hist_lines)
+        + warn_block
         + f"\n\nYour previous Round {round_num - 1} code:\n```java\n{prev_code}\n```\n\n"
         + "Analyze what worked and what failed in Rounds 1–"
         + str(round_num - 1)
         + ". Make targeted, concrete improvements to win both this round AND the 100-round decider after Round 5. "
         + "Preserve everything that already works. Return complete compilable Java."
     )
+
+
+def detect_dud_warnings(arena_dir: Path, left: str, right: str, scores: dict[str, dict]) -> dict[str, str]:
+    """Flag bots that failed to engage (0 bullet damage, disabled, or exception in battle.log)."""
+    warnings: dict[str, str] = {}
+    battle_log = ""
+    log_path = arena_dir / "battle.log"
+    if log_path.exists():
+        battle_log = log_path.read_text(encoding="utf-8", errors="ignore").lower()
+    for bot in (left, right):
+        reasons = []
+        if scores[bot]["bdmg"] == 0:
+            reasons.append("landed 0 bullet damage (verify radar lock, gun turn alignment, and firing)")
+        if f"{bot.lower()}" in battle_log and ("disabled" in battle_log or "exception" in battle_log):
+            reasons.append("showed disabled/exception in battle.log (guard against null/div-by-zero and blocking calls)")
+        if reasons:
+            warnings[bot] = "In the previous round you " + " and ".join(reasons) + ". Actively move, lock radar, aim, and fire every round!"
+    return warnings
 
 
 def parse_results_csv(csv_path: Path) -> dict[str, dict]:
@@ -330,6 +355,7 @@ def main() -> None:
         for b in (left, right)
     }
     evo_log: list[dict] = []
+    dud_warnings: dict[str, str] = {}
     start_round = 1
     if args.resume and (arena / "evolution_log.json").exists():
         evo_log = json.loads((arena / "evolution_log.json").read_text(encoding="utf-8"))
@@ -361,7 +387,7 @@ def main() -> None:
 
             for attempt in range(1, MAX_COMPILE_ATTEMPTS + 1):
                 attempts = attempt
-                prompt = build_prompt(bot, opp, r, history, prev_attempt, compile_err)
+                prompt = build_prompt(bot, opp, r, history, prev_attempt, compile_err, dud_warning=dud_warnings.get(bot))
                 try:
                     raw, u = openrouter_call(m_info["slug"], prompt, m_info["in"], m_info["out"])
                 except RuntimeError as e:
@@ -404,9 +430,14 @@ def main() -> None:
             round_meta["bots"][bot] = {"attempts": attempts, "compiled": compiled, "rolled_back": rolled_back, "tokens": bot_round_tok, "cost_usd": round(bot_round_cost, 6)}
 
         scores = run_recorded_round(arena, left, right, r)
+        dud_warnings = detect_dud_warnings(arena, left, right, scores)
+        for db, dw in dud_warnings.items():
+            print(f"  [DUD] {db}: {dw}", flush=True)
         entry = {"round": r, "scores": scores}
         history.append(entry)
         round_meta["scores"] = scores
+        if dud_warnings:
+            round_meta["dud_warnings"] = dud_warnings
         evo_log.append(round_meta)
         (arena / "evolution_log.json").write_text(json.dumps(evo_log, indent=2) + "\n", encoding="utf-8")
         (arena / "token_usage.json").write_text(json.dumps(token_usage, indent=2) + "\n", encoding="utf-8")
