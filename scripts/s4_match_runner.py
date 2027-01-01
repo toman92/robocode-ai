@@ -300,10 +300,12 @@ def main() -> None:
     ap.add_argument("--left", required=True)
     ap.add_argument("--right", required=True)
     ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--draw", type=Path, default=DRAW_PATH, help="Bracket draw JSON (default: arena/s4_draw.json)")
+    ap.add_argument("--season", type=int, default=4)
     ap.add_argument("--resume", action="store_true", help="Resume from saved evolution_log.json / token_usage.json")
     args = ap.parse_args()
 
-    draw = json.loads(DRAW_PATH.read_text(encoding="utf-8"))
+    draw = json.loads(args.draw.read_text(encoding="utf-8"))
     models = draw["models"]
     arena = args.out_dir.resolve()
     arena.mkdir(parents=True, exist_ok=True)
